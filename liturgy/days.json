@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-11-28T16:21:50+00:00",
+  "updated_utc": "2026-11-29T16:28:34+00:00",
   "days": [
-    {
-      "date": "2026-11-21",
-      "title": "Memorial of the Presentation of the Blessed Virgin Mary",
-      "url": "https://bible.usccb.org/bible/readings/112126.cfm"
-    },
     {
       "date": "2026-11-22",
       "title": "The Solemnity of Our Lord Jesus Christ, King of the Universe",
@@ -41,6 +36,11 @@
       "date": "2026-11-28",
       "title": "Saturday of the Thirty-fourth Week in Ordinary Time",
       "url": "https://bible.usccb.org/bible/readings/112826.cfm"
+    },
+    {
+      "date": "2026-11-29",
+      "title": "First Sunday of Advent",
+      "url": "https://bible.usccb.org/bible/readings/112926.cfm"
     }
   ]
 }

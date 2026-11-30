@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-11-29T16:28:34+00:00",
+  "updated_utc": "2026-11-30T20:29:01+00:00",
   "days": [
-    {
-      "date": "2026-11-22",
-      "title": "The Solemnity of Our Lord Jesus Christ, King of the Universe",
-      "url": "https://bible.usccb.org/bible/readings/112226.cfm"
-    },
     {
       "date": "2026-11-23",
       "title": "Monday of the Thirty-fourth Week in Ordinary Time",
@@ -41,6 +36,11 @@
       "date": "2026-11-29",
       "title": "First Sunday of Advent",
       "url": "https://bible.usccb.org/bible/readings/112926.cfm"
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Feast of Saint Andrew, Apostle",
+      "url": "https://bible.usccb.org/bible/readings/113026.cfm"
     }
   ]
 }

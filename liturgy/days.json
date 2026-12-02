@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-02T04:56:11+00:00",
+  "updated_utc": "2026-12-02T09:18:18+00:00",
   "days": [
-    {
-      "date": "2026-11-24",
-      "title": "Memorial of Saint Andrew Dung-Lac, Priest, and Companions, Martyrs",
-      "url": "https://bible.usccb.org/bible/readings/112426.cfm"
-    },
     {
       "date": "2026-11-25",
       "title": "Wednesday of the Thirty-fourth Week in Ordinary Time",
@@ -41,6 +36,11 @@
       "date": "2026-12-01",
       "title": "Tuesday of the First Week of Advent",
       "url": "https://bible.usccb.org/bible/readings/120126.cfm"
+    },
+    {
+      "date": "2026-12-02",
+      "title": "Wednesday of the First Week of Advent",
+      "url": "https://bible.usccb.org/bible/readings/120226.cfm"
     }
   ]
 }

@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-02T09:18:18+00:00",
+  "updated_utc": "2026-12-03T09:22:59+00:00",
   "days": [
-    {
-      "date": "2026-11-25",
-      "title": "Wednesday of the Thirty-fourth Week in Ordinary Time",
-      "url": "https://bible.usccb.org/bible/readings/112526.cfm"
-    },
     {
       "date": "2026-11-26",
       "title": "Thursday of the Thirty-fourth Week in Ordinary Time-Thanksgiving",
@@ -41,6 +36,11 @@
       "date": "2026-12-02",
       "title": "Wednesday of the First Week of Advent",
       "url": "https://bible.usccb.org/bible/readings/120226.cfm"
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Memorial of Saint Francis Xavier, Priest",
+      "url": "https://bible.usccb.org/bible/readings/120326.cfm"
     }
   ]
 }

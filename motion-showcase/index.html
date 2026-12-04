@@ -534,12 +534,12 @@ svg{max-width:100%;height:auto;overflow:visible}
 <script>
 (function(){
 var ns='http://www.w3.org/2000/svg';
-var names=['Fire & Form','Defect to Destiny','Grace Amp.','Acts of Mercy','Vice Chains','Virtue Exercises','Marian Spinner','Saints GPT','Popes GPT','Angels GPT','Patriarchal Atlas','Vice Amplif.'];
+var names=['Fire & Form','Defect to Destiny','Grace Amp.','Acts of Mercy','Vice Chains','Virtue Exercises','Marian Spinner','Saints GPT','Popes GPT','Angels GPT','Patriarchal Atlas','Vice Amplif.','Patriarchs','Novendecillion'];
 var orb=document.getElementById('orb');
 names.forEach(function(n,i){
 var a=i/names.length*2*Math.PI-Math.PI/2,x=300+210*Math.cos(a),y=300+210*Math.sin(a);
 var g=document.createElementNS(ns,'g');g.setAttribute('class','cab');
-g.innerHTML='<rect x="'+(x-52)+'" y="'+(y-16)+'" width="104" height="32" rx="16" fill="var(--card)" stroke="'+(i%2?'var(--teal)':'var(--gold)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle">'+n+'</text>';
+g.innerHTML='<rect x="'+(x-47)+'" y="'+(y-16)+'" width="94" height="32" rx="16" fill="var(--card)" stroke="'+(i%2?'var(--teal)':'var(--gold)')+'" stroke-width="2"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="10">'+n+'</text>';
 orb.appendChild(g);});
 
 var tl=document.getElementById('tl'),path=tl.querySelector('path');
@@ -577,7 +577,7 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 io.observe(document.getElementById('calm'));
 })();
 </script>
-<div id="md" role="dialog" aria-modal="true"><div class="pn"><button class="x" id="xb" aria-label="Close">✕</button><div class="stg" id="stg"></div><h3 id="mt"></h3><p class="sb" id="ms"></p><p id="mx"></p><div id="atlas-actions" class="ctl" style="display:none"><a class="deck-link" id="atlas-open" href="./patriarchal-atlas.html">Open the timeline &amp; atlas →</a><a class="deck-link alt" id="atlas-globe" href="./index.html?globe=all&amp;entry=1#story">See all 353 on the globe 🌍</a></div><div id="vice-actions" class="ctl" style="display:none"><a class="deck-link" id="vice-open" href="./vice-combinatorics.html">Explore the 81 vice chains →</a></div></div></div>
+<div id="md" role="dialog" aria-modal="true"><div class="pn"><button class="x" id="xb" aria-label="Close">✕</button><div class="stg" id="stg"></div><h3 id="mt"></h3><p class="sb" id="ms"></p><p id="mx"></p><div id="atlas-actions" class="ctl" style="display:none"><a class="deck-link" id="atlas-open" href="./patriarchal-atlas.html">Open the timeline &amp; atlas →</a><a class="deck-link alt" id="atlas-globe" href="./index.html?globe=all&amp;entry=1#story">See all 353 on the globe 🌍</a></div><div id="vice-actions" class="ctl" style="display:none"><a class="deck-link" id="vice-open" href="./vice-combinatorics.html">Explore the 81 vice chains →</a></div><div id="ledger-actions" class="ctl" style="display:none"><a class="deck-link" id="ledger-open" href="./novendecillion-ledger.html">Open the Novendecillion Ledger →</a></div></div></div>
 <script>
 (function(){
 var D=[
@@ -585,7 +585,7 @@ var D=[
 ['Defect to Destiny','wound, change, wings',[['🪨',22,80,36,'bob',0],['🐛',50,58,46,'f1',0],['🦋',50,58,64,'f2',0],['🌟',50,16,44,'pulse',0],['🌱',80,78,40,'grow',0]],'The thing you are ashamed of is often where the road begins. The caterpillar does not escape itself, it becomes itself fully. A weak place, handed over, turns into a doorway.'],
 ['Grace Amplification','rain, sun, seed',[['☀️',50,16,60,'pulse',0],['☁️',24,34,52,'drift',0],['☁️',74,30,44,'drift',2],['💧',38,48,20,'fall',0],['💧',50,46,20,'fall',.9],['💧',62,48,20,'fall',1.7],['🌱',50,82,46,'grow',0]],'Grace is rain you did not make. You cannot pull the seedling up faster, but you can open the soil. Amplifying grace is mostly the humble work of staying under the cloud, ready and unguarded.'],
 ['Acts of Mercy','open hands, bread, a roof',[['🤲',50,62,74,'bob',0],['🍞',26,34,38,'bob',.4],['💧',74,32,34,'bob',.9],['🏠',78,76,38,'pulse',0],['🧥',22,76,36,'pulse',.8],['❤️',44,48,22,'rise',0],['❤️',56,50,22,'rise',1.2]],'Mercy is hands open before the need is even explained: bread for the hungry, water for the thirsty, a coat, a roof, a visit. It is love made small enough to carry to one person at a time.'],
-['Vice Chains','chain, lock, key, release',[['⛓️',50,24,66,'sway',0],['🔒',50,54,42,'pulse',0],['🗝️',26,74,40,'bob',0],['🕊️',74,78,46,'rise',0]],'A vice rarely arrives as a chain. It arrives as a comfort repeated until it holds. The way out is also a pattern: small, daily, and patient, one link loosened at a time, until the dove can go up.'],
+['Vice Chains','chain, lock, key, release',[['⛓️',50,24,66,'sway',0],['🔒',50,54,42,'pulse',0],['🗝️',26,74,40,'bob',0],['🕊️',74,78,46,'rise',0]],'A vice rarely arrives as a chain. It arrives as a comfort repeated until it holds. The way out is also a pattern: small, daily, and patient, one link loosened at a time, until the dove can go up.','','','./vice-combinatorics.html'],
 ['Virtue Exercises','roots, training, fruit',[['🌱',24,80,36,'grow',0],['🌳',52,68,90,'grow',.6],['💪',80,54,48,'pulse',0],['✨',36,40,20,'rise',0],['✨',68,36,20,'rise',1.4]],'Virtue is a muscle and a tree at once: trained in small repetitions, rooted slowly, fruiting in its season. Nobody becomes patient or brave in a day, but anyone can do today’s small rep.'],
 ['Marian Spinner','rose, stars, yes',[['⭐',50,52,0,'ring',0,'12,96'],['🌹',50,52,54,'pulse',0],['🌙',50,86,30,'bob',0],['💙',34,52,20,'rise',0],['💙',66,52,20,'rise',1.6]],'Twelve stars turn around the woman clothed with the sun, and a rose quietly opens at the center. Mary is the heart’s picture of yes: a life turned wholly toward God, so that everything circling it finds its center.'],
 ['Saints GPT','halo, lit window, witness',[['😇',26,50,48,'bob',0],['😇',50,36,62,'bob',.7],['😇',74,52,48,'bob',1.4],['📖',50,80,40,'pulse',0],['🕯️',12,74,32,'flick',.2],['🕯️',88,74,32,'flick',.5],['✨',38,20,20,'rise',0]],'The saints are ordinary people with a lit window: not flawless, but turned toward the light until it showed through them. A halo is not a prize, just what a life looks like when it stops hiding from God.'],
@@ -593,6 +593,7 @@ var D=[
 ['Angels GPT','messenger, cloud, courage',[['☁️',22,70,56,'drift',0],['☁️',78,64,48,'drift',3],['👼',32,36,56,'bob',0],['👼',68,40,50,'bob',1.2],['🌟',50,18,36,'pulse',0],['✨',50,56,20,'rise',0],['🕊️',50,70,34,'bob',.5]],'Angels are messengers: the sense that you were never walking alone. In scripture they most often arrive with one small sentence, “Do not be afraid,” as if heaven’s whole errand were courage on loan.']
 ,['Patriarchal Atlas','lifelines, text, and place',[['🌍',50,42,64,'pulse',0],['⭐',50,42,0,'ring',0,'8,76'],['📜',50,78,38,'bob',.2],['👤',25,60,27,'rise',.2],['👤',75,60,27,'rise',.8]],'A moving biblical timeline and Near East atlas for 40 records, from Adam to David. Open the full view to explore the supplied chronology and then follow the link to all 353 entries on the globe.','./patriarchal-atlas.html','./index.html?globe=all&entry=1#story']
 ,['Vice Amplification','patterns, evidence, and choice',[['⛓️',50,27,62,'sway',0],['🔒',50,53,36,'pulse',0],['🗝️',27,75,36,'bob',.2],['🕊️',73,76,42,'rise',.3],['✨',50,13,22,'rise',0]],'Explore the supplied 81-chain study of capital vices, Pauline sins, and heresies. It preserves evidence tiers and biographies, complementing the Virtue Exercises with case studies of patterns that can entangle.','','','./vice-combinatorics.html']
+,['Patriarchs','generations, promise, and descendants',[['👤',50,22,36,'rise',0],['⭐',50,22,0,'ring',0,'8,54'],['👨‍👩‍👦',50,55,44,'bob',.3],['📜',50,82,30,'rise',.6]],'A lineage animation for the patriarchs, with the supplied timeline and full globe available to explore.','./patriarchal-atlas.html','./index.html?globe=all&entry=1#story'],['Novendecillion Ledger','number, record, and reflection',[['🔢',50,24,48,'pulse',0],['📜',50,54,58,'bob',0],['🌟',50,82,28,'rise',.5]],'A living number ledger and liturgical record, presented as its own Showcase animation. Open the full engine to explore its supplied tools and entries.','','','','./novendecillion-ledger.html']
 ];
 var md=document.getElementById('md'),st=document.getElementById('stg');
 function show(i){var d=D[i];st.innerHTML='';
@@ -602,7 +603,7 @@ for(var j=0;j<n;j++){var a=j/n*6.283,c=document.createElement('span');c.textCont
 else{var s=document.createElement('span');s.textContent=o[0];s.className='a-'+o[4];s.style.fontSize=o[3]+'px';if(o[6])s.style.cssText+=';'+o[6];s.style.animationDelay=o[5]+'s';w.appendChild(s);}
 st.appendChild(w);});
 document.getElementById('mt').textContent=d[0];document.getElementById('ms').textContent=d[1];document.getElementById('mx').textContent=d[3];
-var actions=document.getElementById('atlas-actions');actions.style.display=d[4]?'flex':'none';if(d[4]){document.getElementById('atlas-open').href=d[4];document.getElementById('atlas-globe').href=d[5];}var viceActions=document.getElementById('vice-actions');viceActions.style.display=d[6]?'flex':'none';if(d[6])document.getElementById('vice-open').href=d[6];
+var actions=document.getElementById('atlas-actions');actions.style.display=d[4]?'flex':'none';if(d[4]){document.getElementById('atlas-open').href=d[4];document.getElementById('atlas-globe').href=d[5];}var viceActions=document.getElementById('vice-actions');viceActions.style.display=d[6]?'flex':'none';if(d[6])document.getElementById('vice-open').href=d[6];var ledgerActions=document.getElementById('ledger-actions');ledgerActions.style.display=d[7]?'flex':'none';if(d[7])document.getElementById('ledger-open').href=d[7];
 md.classList.add('open');document.body.classList.add('lock');}
 function hide(){md.classList.remove('open');document.body.classList.remove('lock');st.innerHTML='';}
 document.querySelectorAll('.cab').forEach(function(c,i){c.setAttribute('tabindex','0');c.setAttribute('role','button');c.setAttribute('aria-label','Open '+D[i][0]);

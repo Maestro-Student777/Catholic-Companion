@@ -3,11 +3,12 @@
  */
 "use strict";
 
-const CACHE_NAME = "cc-motion-showcase-v5";
+const CACHE_NAME = "cc-motion-showcase-v6";
 const SHELL_ASSETS = [
   new URL("./manifest.webmanifest", self.registration.scope).href,
   new URL("./patriarchal-atlas.html", self.registration.scope).href,
   new URL("./vice-combinatorics.html", self.registration.scope).href,
+  new URL("./novendecillion-ledger.html", self.registration.scope).href,
   new URL("./icons/motion-showcase.svg", self.registration.scope).href,
   new URL("./icons/motion-showcase-192.png", self.registration.scope).href,
   new URL("./icons/motion-showcase-512.png", self.registration.scope).href

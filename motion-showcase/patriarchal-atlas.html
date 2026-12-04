@@ -1,0 +1,1197 @@
+/usr/local/Homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Patriarchal & Biblical Master Timeline & Historical Atlas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #f7f0e1;
+  --fg: #2a211a;
+  --mut: #6f6354;
+  --gold: #a8741a;
+  --wine: #8c2f2f;
+  --teal: #23807a;
+  --pur: #6a4fa3;
+  --card: #efe4cd;
+  --map-bg: #e8dcc4;
+  --sea: #c3d5df;
+  --land: #efe5cf;
+  --border: rgba(168, 116, 26, 0.35);
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14110f;
+    --fg: #f3ead8;
+    --mut: #b3a892;
+    --gold: #d9a441;
+    --wine: #c9524f;
+    --teal: #4fb3a5;
+    --pur: #a98fe0;
+    --card: #1f1a16;
+    --map-bg: #191512;
+    --sea: #1a2832;
+    --land: #241e19;
+    --border: rgba(217, 164, 65, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14110f;
+  --fg: #f3ead8;
+  --mut: #b3a892;
+  --gold: #d9a441;
+  --wine: #c9524f;
+  --teal: #4fb3a5;
+  --pur: #a98fe0;
+  --card: #1f1a16;
+  --map-bg: #191512;
+  --sea: #1a2832;
+  --land: #241e19;
+  --border: rgba(217, 164, 65, 0.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+main { max-width: 1120px; margin: 0 auto; padding: 20px 14px 48px; }
+.atlas-nav { display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; margin: 10px auto 6px; }
+.atlas-link { display:inline-block; border:1px solid var(--gold); border-radius:999px; padding:6px 14px; background:var(--gold); color:var(--bg); text-decoration:none; font:700 13.5px Georgia,serif; }
+.atlas-link.secondary { background:var(--card); color:var(--fg); }
+.atlas-link:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.7rem); color: var(--gold); margin: 0; text-align: center; line-height: 1.15; }
+.subtitle { color: var(--mut); margin: .35em auto .8em; text-align: center; max-width: 780px; font-size: 1.02rem; }
+.ctl { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; font-size: .86rem; color: var(--mut); }
+button {
+  background: var(--card);
+  color: var(--fg);
+  border: 1.5px solid var(--gold);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font: 700 13.5px Georgia, serif;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+button:hover { opacity: 0.92; }
+button:active { transform: scale(0.98); }
+button.on { background: var(--gold); color: var(--bg); }
+button.sm { padding: 3px 10px; font-size: 12px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 25; }
+
+/* Sticky Clock & Radar */
+#top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  background: var(--bg);
+  padding: 6px 0 6px;
+  border-bottom: 2px solid var(--gold);
+}
+#top .ctl { margin: 4px 0; }
+#fc { width: 100%; height: auto; display: block; max-height: 145px; }
+#next { font-size: .84rem; color: var(--mut); text-align: center; min-height: 19px; }
+.ctl input { accent-color: var(--gold); }
+#sl { width: 100%; accent-color: var(--gold); cursor: pointer; }
+.yr { font-size: 1.5rem; color: var(--gold); min-width: 115px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* Interactive GIS Historical Atlas */
+.atlas-box {
+  background: var(--card);
+  border: 1.5px solid var(--gold);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 14px 0;
+}
+.atlas-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.atlas-title { font-weight: 700; font-size: 1.15rem; color: var(--gold); }
+#map-wrap {
+  background: var(--map-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+#atlas-svg { width: 100%; height: auto; display: block; max-height: 450px; touch-action: manipulation; }
+.map-pin { cursor: pointer; transition: transform 0.15s; }
+.map-pin:hover circle.core { r: 8; }
+.atlas-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.84rem;
+  color: var(--mut);
+}
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font: 700 11px Georgia, serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+}
+.b-est { color: var(--teal); }
+.b-prob { color: var(--gold); }
+.b-disp { color: var(--wine); }
+
+/* Chronicle */
+#chron {
+  max-height: 165px;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 6px 0 14px;
+  border: 1px solid var(--border);
+}
+#chron div { font-size: .92rem; padding: 3px 0; border-bottom: 1px solid var(--border); }
+#chron div:last-child { border-bottom: none; }
+#chron b { font-variant-numeric: tabular-nums; margin-right: 6px; }
+#chron i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+#chron em { color: var(--mut); font-size: .78rem; margin-left: 5px; }
+
+/* Synchronized Lifelines */
+.wrap { display: flex; border-top: 1.5px solid var(--gold); border-bottom: 1.5px solid var(--gold); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.labs { flex: 0 0 148px; padding-top: 30px; border-right: 1px solid var(--border); background: var(--card); }
+.labs button {
+  display: block;
+  width: 100%;
+  height: 28px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--fg);
+  padding: 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+.labs button.g {
+  color: var(--gold);
+  font: 700 10.5px Georgia, serif;
+  cursor: default;
+  letter-spacing: .06em;
+  background: rgba(168, 116, 26, 0.08);
+  padding-top: 4px;
+}
+.labs button.on { background: var(--gold); color: var(--bg); }
+#sc { overflow-x: auto; flex: 1; }
+.lane { stroke: var(--mut); stroke-opacity: .22; stroke-width: 1.5; stroke-dasharray: 5 7; }
+text { font-family: Georgia, serif; }
+
+#alive { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; margin: 10px 0; }
+#alive span { background: var(--card); border: 1px solid var(--gold); border-radius: 999px; padding: 2px 11px; font-size: .84rem; cursor: pointer; }
+#alive span:hover { background: var(--gold); color: var(--bg); }
+
+.key { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; font-size: .84rem; color: var(--mut); margin-top: 6px; }
+.key i { display: inline-block; width: 22px; border-top: 3px solid var(--fg); vertical-align: middle; margin-right: 5px; }
+.key i.d { border-top-style: dotted; }
+
+/* Three-List Deep Investigation Panel */
+#panel {
+  background: var(--card);
+  border-top: 4px solid var(--gold);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-top: 12px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+}
+.p-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.p-name { font-size: 1.5rem; font-weight: 700; color: var(--fg); }
+.heb-tag { font-size: 1.15rem; color: var(--gold); font-weight: 700; margin-left: 8px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+#panel ul { margin: 8px 0; padding-left: 20px; }
+#panel li { margin-bottom: 5px; }
+.grid-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; background: var(--bg); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); margin: 8px 0; font-size: 0.92rem; }
+.meta-lbl { font: 700 11px Georgia, serif; text-transform: uppercase; color: var(--gold); letter-spacing: 0.05em; display: block; }
+.ev { font-size: .76rem; letter-spacing: .08em; color: var(--gold); font-weight: 700; }
+.note { font-size: .86rem; color: var(--mut); }
+.voice { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--mut); }
+
+/* Epochal Horizon Bar (Jesus & Papal Succession Scaffolding) */
+.horizon-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-top: 18px;
+}
+.horizon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.h-node {
+  background: var(--bg);
+  border-left: 3.5px solid var(--gold);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.h-node.wine { border-left-color: var(--wine); }
+.h-node.teal { border-left-color: var(--teal); }
+.h-node.pur { border-left-color: var(--pur); }
+</style>
+</head>
+<body>
+<main>
+<h1>The Patriarchal & Biblical Master Timeline & Historical Atlas</h1>
+<p class="subtitle">A synchronized scriptural, linguistic, and geographical investigation from Adam (AM 0) through the Patriarchs and David, grounded in the Douay-Rheims Bible, Hebrew Masoretic text, and Septuagint witnesses.</p>
+<nav class="atlas-nav" aria-label="Related Motion Showcase views">
+  <a class="atlas-link" href="./index.html?globe=all&amp;entry=1#story">🌍 See all 353 entries on the globe</a>
+  <a class="atlas-link secondary" href="./index.html#patriarchal">Back to the Motion Slideshow</a>
+</nav>
+<p class="note" style="text-align:center">This detailed timeline contains 40 biblical records. The globe link opens the full 353-entry collection; records without a supported location remain unpinned.</p>
+
+<!-- Sticky Clock & Radar -->
+<div id="top">
+  <div class="ctl">
+    <button id="pl">⏸ Pause</button>
+    <button id="rs">↺ Restart (AM 0)</button>
+    <label>Speed <input id="sp" type="range" min="2" max="180" value="28"> <b id="spv"></b></label>
+    <div class="yr" id="yr">AM 0</div>
+    <button id="theme-toggle" style="margin-left:auto;">🌓 Theme</button>
+  </div>
+  <input id="sl" type="range" min="0" max="3250" value="0" aria-label="Year from creation">
+  <svg id="fc" viewBox="0 0 1000 145" aria-label="Who is alive now, and who comes next"></svg>
+  <div id="next"></div>
+</div>
+
+<!-- Interactive Ancient Near East Historical Atlas -->
+<section class="atlas-box" aria-label="Interactive Ancient Near East Map">
+  <div class="atlas-head">
+    <span class="atlas-title">🗺 Historical Atlas of the Ancient Near East</span>
+    <div class="ctl" style="margin:0;">
+      <button id="btn-all-sites" class="sm on">Show All Sites & Routes</button>
+      <button id="z-full" class="sm on">Full Near East</button>
+      <button id="z-meso" class="sm">Mesopotamia / Shinar</button>
+      <button id="z-can" class="sm">Canaan / Levant</button>
+      <button id="z-egy" class="sm">Egypt / Sinai</button>
+    </div>
+  </div>
+  <div id="map-wrap">
+    <svg id="atlas-svg" viewBox="0 0 900 460" aria-label="Map of Mesopotamia, Canaan, and Egypt"></svg>
+  </div>
+  <div class="atlas-bar">
+    <span id="map-focus-txt"><b>Era Focus:</b> Tap any pin on the map or person on the timeline to inspect coordinates, etymology, and textual evidence.</span>
+    <span>
+      <span class="badge b-est">Established</span>
+      <span class="badge b-prob">Probable</span>
+      <span class="badge b-disp">Disputed / Traditional</span>
+    </span>
+  </div>
+</section>
+
+<!-- Zoom & Textual Witness Controls -->
+<div class="ctl">
+  <label>Timeline Zoom <input id="zm" type="range" min="0.4" max="3.5" step="0.1" value="0.9"></label>
+  <span>Sojourn &amp; Exodus Witness:</span>
+  <button id="mt">430 yrs in Egypt (MT, Ex 12:40)</button>
+  <button id="sh">430 yrs from Call (LXX/SP, Gal 3:17)</button>
+  <button id="jump-abram" class="sm">Jump to Abram (AM 2008)</button>
+</div>
+
+<b>Chronicle</b> <span class="note">newest first; inferred or order-only items marked</span>
+<div id="chron"></div>
+
+<!-- Synchronized Lifelines -->
+<div class="wrap">
+  <div class="labs" id="labs"></div>
+  <div id="sc"><svg id="sv" aria-label="Synchronized lifelines from Adam to David"></svg></div>
+</div>
+
+<div id="alive"></div>
+<div class="key">
+  <span><i></i>stated or calculated lifespan</span>
+  <span><i class="d"></i>inferred window, order only, or presence</span>
+  <span>◇ name change or royal office</span>
+  <span>🗺 tap map pins for coordinates</span>
+</div>
+<p class="note" id="egnote"></p>
+
+<!-- Deep-Dive Three-List Investigation Panel -->
+<div id="panel"></div>
+
+<!-- Epochal Expansion Horizon (David -> Solomon -> Jesus Christ -> St. Peter & 2,000-Year Papacy) -->
+<section class="horizon-card" aria-label="Master Chronological Horizon">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+    <b style="color:var(--gold);font-size:1.15rem;">Master Chronological Horizon: From the House of David to the Papacy</b>
+    <span class="ev">ROADMAP SCAFFOLDING</span>
+  </div>
+  <p class="note" style="text-align:left;max-width:none;margin:4px 0 8px;">
+    Preserving the unbroken historical continuity from Adam through the Patriarchs and Davidic Monarchy into the New Covenant and Apostolic Succession:
+  </p>
+  <div class="horizon-grid">
+    <div class="h-node">
+      <b>1. The United &amp; Divided Monarchy</b><br>
+      <span class="note">Solomon builds the First Temple (480 yrs post-Exodus, 1 Kgs 6:1), followed by the Kings of Judah preserving the Davidic line through the Babylonian Exile.</span>
+    </div>
+    <div class="h-node wine">
+      <b>2. The Incarnation — Jesus Christ</b><br>
+      <span class="note">The fulfillment of the genealogical registers of Matthew 1 (Abraham through David) and Luke 3 (back through Seth to Adam, "who was of God").</span>
+    </div>
+    <div class="h-node teal">
+      <b>3. St. Peter &amp; The Roman See</b><br>
+      <span class="note">Christ confers the Keys of the Kingdom upon Simon Bar-Jona, renamed <i>Cephas / Petrus</i> (Mt 16:18–19), anchoring the historical episcopate in Rome.</span>
+    </div>
+    <div class="h-node pur">
+      <b>4. 2,000 Years of Papal Succession</b><br>
+      <span class="note">From St. Peter through Linus, Anacletus, Clement, and the councils of antiquity and modernity—next scheduled module in this master atlas.</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+// Core Configuration & State
+var K = 0.9, A = 0, E = 2728, Z = 3228, RH = 28, TOP = 30;
+var PX = function(v) { return (v - A) * K + 10; };
+var $ = function(i) { return document.getElementById(i); };
+var C = { g: 'var(--gold)', t: 'var(--teal)', w: 'var(--wine)', p: 'var(--pur)', m: 'var(--mut)' };
+var PEN = 'Nothing in the text attributes writing to this person; words preserved are speech reported by others.';
+var showAllSites = true;
+var currentTab = 'scripture';
+
+// =========================================================================
+// LIST 2B: HISTORICAL & GEOGRAPHICAL REGISTER (GENESIS 1–12 & BEYOND)
+// Includes coordinates, confidence level, Hebrew names, and scholarly notes
+// =========================================================================
+var PLACES = {
+  eden: {
+    id: 'eden', name: 'Eden (Garden)', heb: 'עֵדֶן (ʿĒden)', x: 745, y: 315,
+    lat: '31.00° N', lon: '47.40° E', conf: 'Disputed', cls: 'b-disp',
+    ref: 'Genesis 2:8–14',
+    meaning: 'Delight, luxury, or well-watered plain (cf. Akkadian edinu, "plain/steppe").',
+    notes: [
+      'Scripture places Eden at the headwaters of four rivers: Pison, Gihon, Tigris (Hiddekel), and Euphrates (Gen 2:10–14).',
+      'Because Tigris and Euphrates converge near the Persian Gulf (Shatt al-Arab) while their sources lie in Armenia, scholars place the traditional setting either in southern Mesopotamia or the Armenian highlands. Precise coordinates remain symbolic/disputed.'
+    ]
+  },
+  nod: {
+    id: 'nod', name: 'Land of Nod', heb: 'אֶרֶץ־נוֹד (ʾEreṣ-Nōd)', x: 815, y: 295,
+    lat: 'Unknown', lon: 'East of Eden', conf: 'Disputed', cls: 'b-disp',
+    ref: 'Genesis 4:16',
+    meaning: 'Land of "wandering" or "exile" (from Hebrew root nûd, to wander).',
+    notes: [
+      'Cain settles east of Eden and builds the first named city, Enoch, named after his son (Gen 4:16–17).',
+      'No archaeological site is securely identified; the marker represents its directional placement east of Mesopotamia.'
+    ]
+  },
+  ararat: {
+    id: 'ararat', name: 'Mountains of Ararat', heb: 'הָרֵי אֲרָרָט (Hārê ʾĂrārāṭ)', x: 560, y: 78,
+    lat: '39.70° N', lon: '44.30° E', conf: 'Traditional', cls: 'b-disp',
+    ref: 'Genesis 8:4',
+    meaning: 'Biblical rendering of ancient Urartu (highland kingdom north of Assyria).',
+    notes: [
+      'Genesis 8:4 specifies the plural "mountains of Ararat" (the Urartian mountain range), not solely a single peak.',
+      'Armenian and Christian tradition identifies Mount Ağrı Dağı (39.70° N, 44.30° E) as the resting place of Noah’s Ark.'
+    ]
+  },
+  ur: {
+    id: 'ur', name: 'Ur of the Chaldees', heb: 'אוּר כַּשְׂדִּים (ʾÛr Kaśdîm)', x: 705, y: 310,
+    lat: '30.96° N', lon: '46.10° E', conf: 'Established', cls: 'b-est',
+    ref: 'Genesis 11:28, 31; 15:7',
+    meaning: 'Possibly "light/flame" (ʾûr) or derived from Sumerian Urim.',
+    notes: [
+      'Excavated by Sir Leonard Woolley (Tell el-Muqayyar, southern Iraq), a major Sumerian metropolis with a great ziggurat to Nanna.',
+      'Note: A minority northern scholarly tradition suggests Urfa/Edessa near Haran, though southern Ur remains the dominant archaeological consensus.'
+    ]
+  },
+  erech: {
+    id: 'erech', name: 'Erech (Uruk)', heb: 'אֶרֶךְ (ʾErek)', x: 678, y: 292,
+    lat: '31.32° N', lon: '45.64° E', conf: 'Established', cls: 'b-est',
+    ref: 'Genesis 10:10',
+    meaning: 'Sumerian Unug / Akkadian Uruk; origin of the modern name Iraq.',
+    notes: [
+      'Listed among the four cities of the beginning of Nimrod’s kingdom in Shinar (Gen 10:10).',
+      'Archaeologically verified at Warka, one of humanity’s earliest monumental walled cities.'
+    ]
+  },
+  calneh: {
+    id: 'calneh', name: 'Calneh (Nippur?)', heb: 'כַּלְנֵה (Kalnēh)', x: 655, y: 268,
+    lat: '32.13° N', lon: '45.23° E', conf: 'Disputed', cls: 'b-disp',
+    ref: 'Genesis 10:10; Amos 6:2',
+    meaning: 'Etymology uncertain; ancient versions treat it as a distinct Shinar city.',
+    notes: [
+      'Listed alongside Babylon, Erech, and Accad in Shinar (Gen 10:10).',
+      'Scholars frequently propose Nippur (ancient religious center of Enlil) or Kulunu, while some modern grammarians read the Hebrew word as "all of them." Precise identification remains open.'
+    ]
+  },
+  babylon: {
+    id: 'babylon', name: 'Babylon (Babel)', heb: 'בָּבֶל (Bāḇel)', x: 632, y: 252,
+    lat: '32.54° N', lon: '44.42° E', conf: 'Established', cls: 'b-est',
+    ref: 'Genesis 10:10; 11:1–9',
+    meaning: 'Scriptural wordplay on bālal ("to confuse"); Akkadian Bāb-ilim ("Gate of God").',
+    notes: [
+      'First city of Nimrod’s kingdom in Shinar and site of the Tower and dispersion of languages (Gen 11:1–9).',
+      'Confirmed at modern Hillah, Iraq, on the Euphrates.'
+    ]
+  },
+  accad: {
+    id: 'accad', name: 'Accad (Akkad)', heb: 'אַכַּד (ʾAkkaḏ)', x: 620, y: 232,
+    lat: '33.10° N', lon: '44.10° E', conf: 'Probable', cls: 'b-prob',
+    ref: 'Genesis 10:10',
+    meaning: 'Imperial capital of Sargon of Akkad and namesake of the Akkadian language.',
+    notes: [
+      'Mentioned in Genesis 10:10 as part of Nimrod’s Shinar kingdom.',
+      'Known extensively from cuneiform inscriptions in northern Babylonia (near modern Baghdad/Sippar), though its exact tell remains unexcavated.'
+    ]
+  },
+  nineveh: {
+    id: 'nineveh', name: 'Nineveh', heb: 'נִינְוֵה (Nînəwēh)', x: 590, y: 145,
+    lat: '36.36° N', lon: '43.15° E', conf: 'Established', cls: 'b-est',
+    ref: 'Genesis 10:11–12',
+    meaning: 'Ancient Assyrian metropolis on the eastern bank of the Tigris (modern Mosul).',
+    notes: [
+      'Douay-Rheims Gen 10:11 reads: "Out of that land came forth Assur, and built Nineveh..." whereas the Hebrew Masoretic text can also be read as Nimrod going forth into Assyria.',
+      'Together with Rehoboth-Ir, Calah, and Resen, forms "the great city" complex.'
+    ]
+  },
+  calah: {
+    id: 'calah', name: 'Calah (Nimrud)', heb: 'כֶּלַח (Kelaḥ)', x: 598, y: 158,
+    lat: '36.10° N', lon: '43.33° E', conf: 'Established', cls: 'b-est',
+    ref: 'Genesis 10:11',
+    meaning: 'Akkadian Kalhu, major Assyrian royal capital south of Nineveh.',
+    notes: [
+      'Investigation Rule: Modern Arabs named the ruins "Nimrud," preserving memory of the biblical figure, though archaeological layers date primarily to Shalmaneser I and Ashurnasirpal II.'
+    ]
+  },
+  haran: {
+    id: 'haran', name: 'Haran (Charran)', heb: 'חָרָן (Ḥārān)', x: 472, y: 142,
+    lat: '36.86° N', lon: '39.03° E', conf: 'Established', cls: 'b-est',
+    ref: 'Genesis 11:31–32; 12:4; 28:10',
+    meaning: 'Akkadian Harrānu, meaning "road," "journey," or "caravan crossroad."',
+    notes: [
+      'Located in Paddan-aram (Upper Mesopotamia, modern southeastern Turkey). Terah died here; Abram received his call to Canaan here; Jacob fled here to Laban.'
+    ]
+  },
+  sichem: {
+    id: 'sichem', name: 'Sichem (Shechem)', heb: 'שְׁכֶם (Šəḵem)', x: 355, y: 268,
+    lat: '32.21° N', lon: '35.28° E', conf: 'Established', cls: 'b-est',
+    ref: 'Genesis 12:6–7; 33:18',
+    meaning: '"Shoulder" or "saddle" (between Mount Gerizim and Mount Ebal).',
+    notes: [
+      'First stop of Abram in Canaan at the Oak/Terebinth of Moreh, where the Lord appeared and Abram built his first altar in the Promised Land.'
+    ]
+  },
+  bethel: {
+    id: 'bethel', name: 'Bethel & Hai (Ai)', heb: 'בֵּית־אֵל (Bêṯ-ʾĒl)', x: 350, y: 282,
+    lat: '31.93° N', lon: '35.22° E', conf: 'Established', cls: 'b-est',
+    ref: 'Genesis 12:8; 28:19; 35:1–15',
+    meaning: '"House of God" (formerly Luz).',
+    notes: [
+      'Abram pitched his tent between Bethel on the west and Hai (Ai) on the east. Later the site of Jacob’s ladder vision.'
+    ]
+  },
+  jerusalem: {
+    id: 'jerusalem', name: 'Salem / Jerusalem', heb: 'יְרוּשָׁלַיִם (Yərûšālayim)', x: 352, y: 292,
+    lat: '31.78° N', lon: '35.23° E', conf: 'Established', cls: 'b-est',
+    ref: 'Genesis 14:18; 2 Samuel 5:6–9',
+    meaning: '"Foundation of Peace / Shalem."',
+    notes: [
+      'Identified in Psalm 76:2 with Salem, where Melchizedek king of Salem blessed Abram. Captured by David to become the capital of united Israel.'
+    ]
+  },
+  hebron: {
+    id: 'hebron', name: 'Hebron (Mamre)', heb: 'חֶבְרוֹן (Ḥeḇrôn)', x: 344, y: 304,
+    lat: '31.53° N', lon: '35.10° E', conf: 'Established', cls: 'b-est',
+    ref: 'Genesis 13:18; 23:2; 2 Samuel 5:5',
+    meaning: '"Alliance," "confederacy," or "friendship."',
+    notes: [
+      'Home of Abraham by the oaks of Mamre, site of the Cave of Machpelah (patriarchal burial tomb), and David’s first capital for 7 years.'
+    ]
+  },
+  sodom: {
+    id: 'sodom', name: 'Sodom & Cities of Plain', heb: 'סְדֹם (Səḏōm)', x: 368, y: 312,
+    lat: '31.10° N', lon: '35.40° E', conf: 'Disputed', cls: 'b-disp',
+    ref: 'Genesis 10:19; 13:10–13; 19:24',
+    meaning: 'Etymology uncertain; boundary marker of the Canaanites in Gen 10:19.',
+    notes: [
+      'Located in the Jordan Valley / Dead Sea basin (Kikkar). Scholars debate whether the Pentapolis (Sodom, Gomorrah, Admah, Zeboiim, Zoar) lay at the southern end (Bab edh-Dhra / Numeira) or northern end (Tall el-Hammam) of the Dead Sea.'
+    ]
+  },
+  gerara: {
+    id: 'gerara', name: 'Gerara (Gerar)', heb: 'גְּרָר (Gərār)', x: 325, y: 312,
+    lat: '31.38° N', lon: '34.60° E', conf: 'Probable', cls: 'b-prob',
+    ref: 'Genesis 10:19; 20:1; 26:1',
+    meaning: '"Lodging place" or "region."',
+    notes: [
+      'Southwestern boundary of Canaan in Genesis 10:19; ruled by Abimelech where Abraham and Isaac sojourned. Commonly identified with Tel Haror.'
+    ]
+  },
+  goshen: {
+    id: 'goshen', name: 'Goshen (Nile Delta)', heb: 'גֹּשֶׁן (Gōšen)', x: 222, y: 326,
+    lat: '30.79° N', lon: '31.82° E', conf: 'Probable', cls: 'b-prob',
+    ref: 'Genesis 45:10; 47:27; Exodus 12:37',
+    meaning: 'Eastern Nile Delta pastureland (Wadi Tumilat / Avaris-Rameses region).',
+    notes: [
+      'Granted by Pharaoh to Joseph’s family; point of departure for the Exodus.'
+    ]
+  },
+  sinai: {
+    id: 'sinai', name: 'Mount Sinai (Horeb)', heb: 'הַר סִינַי (Har Sînay)', x: 278, y: 392,
+    lat: '28.54° N', lon: '33.97° E', conf: 'Traditional', cls: 'b-disp',
+    ref: 'Exodus 19:1–20; 24:12',
+    meaning: 'Mountain of the Covenant where Moses received the Decalogue.',
+    notes: [
+      'Christian monastic tradition since the 4th century identifies Jebel Musa in the southern Sinai Peninsula, though alternative scholarly proposals exist in northern Sinai and Midian.'
+    ]
+  }
+};
+
+// =========================================================================
+// LISTS 1 & 3: MASTER GENEALOGICAL, LINGUISTIC & HISTORICAL DATASET
+// =========================================================================
+var R = [
+  { g: 'ANTEDILUVIAN SETHITE LINE (GEN 2–5)' },
+  {
+    n: 'Adam', heb: 'אָדָם (ʾĀḏām)', meaning: 'Man, mankind; linked to ʾăḏāmāh ("ground/red earth").',
+    c: 'g', s: 0, e: 930, place: 'eden',
+    x: ['Created from the dust of the ground on Day 6; placed in Eden (Gen 2:7–8).', 'Father of Cain, Abel, Seth, and unnamed sons and daughters (Gen 5:4). Lives 930 years (AM 0–930).'],
+    ref: 'Genesis 2:7; 3:20; 5:1–5; Luke 3:38', ev: 'DIRECT + CALCULATED',
+    trad: 'Patristic and Catholic tradition views Adam as the historical first parent of humanity and typological counterpart to Christ, the New Adam (Rom 5:14; 1 Cor 15:45).'
+  },
+  {
+    n: 'Seth', heb: 'שֵׁת (Šēṯ)', meaning: 'Appointed, placed, or set (from Hebrew šîṯ, "to place").',
+    c: 't', s: 130, e: 1042, place: 'eden',
+    x: ['Born when Adam is 130, appointed by God in place of slain Abel (Gen 4:25; 5:3).', 'Lives 912 years (AM 130–1042), transmitting the messianic lineage.'],
+    ref: 'Genesis 4:25–26; 5:3–8', ev: 'DIRECT + CALCULATED',
+    trad: 'Early Jewish and Christian commentators contrasted the godly "sons of Seth" with the earthly civilization of Cain.'
+  },
+  {
+    n: 'Enos', heb: 'אֱנוֹשׁ (ʾĔnōš)', meaning: 'Mortal man, frail humanity.',
+    c: 'w', s: 235, e: 1140, place: 'eden',
+    x: ['Born when Seth is 105; lives 905 years (AM 235–1140).', 'Genesis 4:26 notes: "This man began to call upon the name of the Lord" (or men began to invoke the Lord publicly).'],
+    ref: 'Genesis 4:26; 5:9–11', ev: 'CALCULATED',
+    trad: 'Note: In the Septuagint (LXX), Enos is born when Seth is 205 rather than 105—the first of several systematic generational differences between MT and LXX.'
+  },
+  {
+    n: 'Cainan', heb: 'קֵינָן (Qênān)', meaning: 'Possessor, smith, or acquisition (cognate to Cain).',
+    c: 'g', s: 325, e: 1235, place: 'eden',
+    x: ['Born when Enos is 90; lives 910 years (AM 325–1235).'],
+    ref: 'Genesis 5:12–14', ev: 'CALCULATED'
+  },
+  {
+    n: 'Malaleel', heb: 'מַהֲלַלְאֵל (Mahălalʾēl)', meaning: 'Praise of God (from hālal, "to praise" + ʾĒl, "God").',
+    c: 't', s: 395, e: 1290, place: 'eden',
+    x: ['Born when Cainan is 70; lives 895 years (AM 395–1290).'],
+    ref: 'Genesis 5:15–17', ev: 'CALCULATED'
+  },
+  {
+    n: 'Jared', heb: 'יֶרֶד (Yereḏ)', meaning: 'Descent (from yāraḏ, "to go down").',
+    c: 'p', s: 460, e: 1422, place: 'eden',
+    x: ['Born when Malaleel is 65; lives 962 years (AM 460–1422)—second longest lifespan in Scripture.'],
+    ref: 'Genesis 5:18–20', ev: 'CALCULATED',
+    trad: 'Second Temple traditions (e.g., 1 Enoch) linked the name Jared ("descent") to the descent of the "sons of God" in Gen 6, though Genesis itself gives only his genealogy.'
+  },
+  {
+    n: 'Henoch (Enoch)', heb: 'חֲנוֹךְ (Ḥănōḵ)', meaning: 'Dedicated, initiated, or trained.',
+    c: 'w', s: 622, e: 987, place: 'eden',
+    x: ['Born when Jared is 162; lives 365 years (AM 622–987).', 'Does not die: "And he walked with God, and was not: for God took him" (Gen 5:24; Heb 11:5).'],
+    ref: 'Genesis 5:21–24; Hebrews 11:5; Jude 1:14', ev: 'DIRECT + CALCULATED',
+    trad: 'Catholic tradition honors Henoch alongside Elias (Elijah) as one of two patriarchs translated bodily without tasting death.'
+  },
+  {
+    n: 'Mathusala', heb: 'מְתוּשֶׁלַח (Məṯûšelaḥ)', meaning: 'Man of the dart/javelin, or "When he dies, it shall be sent."',
+    c: 'g', s: 687, e: 1656, place: 'eden',
+    x: ['Born when Henoch is 65; lives 969 years (AM 687–1656), the longest human lifespan recorded in Scripture.', 'In the Masoretic chronology, Mathusala dies in AM 1656—the exact year the Flood arrives.'],
+    ref: 'Genesis 5:25–27', ev: 'CALCULATED'
+  },
+  {
+    n: 'Lamech (Sethite)', heb: 'לֶמֶךְ (Lemeḵ)', meaning: 'Etymology uncertain; possibly "powerful" or "wild."',
+    c: 't', s: 874, e: 1651, place: 'eden',
+    x: ['Born when Mathusala is 187; lives 777 years (AM 874–1651), dying 5 years before the Flood.', 'Prophesies at Noah’s birth that his son will bring comfort from the cursed ground (Gen 5:29).'],
+    ref: 'Genesis 5:28–31', ev: 'CALCULATED'
+  },
+  {
+    n: 'Noe (Noah)', heb: 'נֹחַ (Nōaḥ)', meaning: 'Rest, repose, or comfort (wordplay on nāḥam, "to comfort," Gen 5:29).',
+    c: 'g', s: 1056, e: 2006, place: 'ararat',
+    x: ['Lives 950 years (AM 1056–2006). The Flood arrives in his 600th year (AM 1656); Ark rests on Ararat.', 'Dies 2 years before Abram is born in the MT chronology. Father of Sem, Cham, and Japheth.'],
+    ref: 'Genesis 5:32; 7:6; 8:4; 9:28–29', ev: 'DIRECT + CALCULATED'
+  },
+
+  { g: 'CAINITE BRANCH (GEN 4:1–24)' },
+  {
+    n: 'Cain & Abel', heb: 'קַיִן / הֶבֶל (Qayin / Heḇel)', meaning: 'Cain: "Acquired/gotten" (qānâ). Abel: "Breath, vapor, transience."',
+    c: 'w', s: 2, w: [2, 129], e: 129, ord: 1, place: 'nod',
+    x: ['First two sons of Adam and Eve; ages are not given, placed prior to Seth’s birth at AM 130.', 'Abel offers an acceptable sacrifice and is slain; Cain is exiled to the Land of Nod east of Eden.'],
+    ref: 'Genesis 4:1–16; Hebrews 11:4', ev: 'ORDER ONLY, WINDOW INFERRED'
+  },
+  {
+    n: 'Line of Cain (to Lamech)', heb: 'חֲנוֹךְ → לֶמֶךְ', meaning: 'Enoch ("Dedicated"), Irad, Maviael, Mathusael, Lamech, Ada, Sella, Jabel, Jubal, Tubalcain, Noema.',
+    c: 'm', s: 130, w: [130, 1656], e: 1656, ord: 1, place: 'nod',
+    x: ['No ages or birth years are given in Genesis 4:17–24; the dashed bar represents pre-Flood generational presence.', 'Cain builds the city of Enoch; Lamech becomes the first recorded polygamist (marrying Ada and Sella).', 'Lamech’s children pioneer foundational arts: Jabel (tents & livestock), Jubal (harp & pipe), Tubalcain (bronze & iron smithing), and sister Noema.'],
+    ref: 'Genesis 4:17–24', ev: 'ORDER ONLY'
+  },
+
+  { g: 'TABLE OF NATIONS & SHINAR (GEN 10)' },
+  {
+    n: 'Shem (Sem)', heb: 'שֵׁם (Šēm)', meaning: 'Name, renown, or reputation.',
+    c: 't', s: 1558, e: 2158, place: 'ur',
+    x: ['Born when Noah is 502 (Gen 5:32 with 11:10). Arphaxad is born 2 years after the Flood when Shem is 100.', 'Lives 600 years (AM 1558–2158): overlaps 150 years with Abraham and 50 with Isaac in the MT.', 'Ancestor of Elam, Assur, Arphaxad, Lud, and Aram (the Semitic peoples).'],
+    ref: 'Genesis 10:21–31; 11:10–11', ev: 'CALCULATED',
+    trad: 'Ancient rabbinic and patristic tradition (e.g., Targums, St. Jerome) frequently identified Shem with Melchizedek, though Scripture does not state this explicitly.'
+  },
+  {
+    n: 'Cham & Japheth', heb: 'חָם / יֶפֶת (Ḥām / Yep̄eṯ)', meaning: 'Cham: "Warm/hot." Japheth: "Enlargement" (wordplay in Gen 9:27, yāp̄əṯ).',
+    c: 'p', s: 1556, w: [1554, 1560], e: 2050, ord: 1, place: 'babylon',
+    x: ['Sons of Noah who survived the Flood in the Ark; exact lifespans are not recorded in Scripture.', 'Japheth’s 14 listed descendants (Gomer, Magog, Madai, Javan, Thubal, Mosoch, Thiras, etc.) populate the Mediterranean and northern coastlands.', 'Cham’s 4 sons (Chus, Mesraim, Phuth, Chanaan) represent ancestral founders and peoples of Northeast Africa, Arabia, and Canaan.'],
+    ref: 'Genesis 9:18–27; 10:1–20', ev: 'ORDER ONLY, WINDOW INFERRED'
+  },
+  {
+    n: 'Chus & Nemrod (Nimrod)', heb: 'כּוּשׁ / נִמְרֹד (Kūš / Nimrōḏ)', meaning: 'Nimrod: Etymology disputed (often linked to māraḏ, "to rebel," or Mesopotamian Ninurta).',
+    c: 'w', s: 1700, w: [1660, 1850], e: 1950, ord: 1, place: 'babylon',
+    x: ['Chus (son of Cham) begot Nemrod, "a mighty hunter before the Lord" (Gen 10:8–9).', 'Beginning of his kingdom in Shinar: Babylon, Erech (Uruk), Accad, and Calneh (Gen 10:10).', 'Textual Distinction (Gen 10:11): Douay-Rheims states Assur went forth to build Nineveh, Rehoboth-Ir, Calah, and Resen; Hebrew syntax also permits reading Nimrod as the builder in Assyria.'],
+    ref: 'Genesis 10:6–12; Micah 5:6', ev: 'HISTORICAL / ORDER ONLY',
+    trad: 'Investigation Rule: Modern archaeological site "Nimrud" (ancient Calah) bears his traditional name, but archaeology dates its palaces to later Assyrian kings.'
+  },
+
+  { g: 'SHEM TO ABRAHAM (GEN 11:10–32)' },
+  {
+    n: 'Arphaxad to Nachor', heb: 'אַרְפַּכְשַׁד → נָחוֹר', meaning: 'Arphaxad, Sale, Heber (eponym of Hebrews), Phaleg ("Division"), Ragau, Serug, Nachor.',
+    c: 't', s: 1658, e: 1997, place: 'ur',
+    x: ['Seven post-Flood generations bridging Shem to Terah (Gen 11:10–25): Arphaxad (1658–2096), Sale (1693–2126), Heber (1723–2187), Phaleg (1757–1996), Ragau (1787–2026), Serug (1819–2049), Nachor (1849–1997).', 'In the days of Phaleg ("Division", AM 1757–1996), "the earth was divided" at Babel (Gen 10:25; 11:1–9).', 'Note: The Septuagint includes a second "Cainan" between Arphaxad and Sale (cf. Luke 3:36) and adds ~100 years to most begetting ages.'],
+    ref: 'Genesis 10:25; 11:10–25; Luke 3:34–36', ev: 'CALCULATED (MT)'
+  },
+  {
+    n: 'Thare (Terah)', heb: 'תֶּרַח (Teraḥ)', meaning: 'Etymology debated; possibly linked to "ibex/wild goat" or lunar month (yeraḥ).',
+    c: 'm', s: 1878, e: 2083, place: 'haran',
+    x: ['Born AM 1878; lives 205 years, dying in Haran at AM 2083 (Gen 11:24, 32).', 'Father of Abram, Nachor, and Aran (Haran). Led his family out of Ur of the Chaldees toward Canaan, stopping in Haran (Gen 11:31).'],
+    ref: 'Genesis 11:24–32; Joshua 24:2', ev: 'DIRECT + CALCULATED'
+  },
+  {
+    n: 'Abram', heb: 'אַבְרָם → אַבְרָהָם (ʾAḇrām → ʾAḇrāhām)', meaning: 'Abram: "Exalted father." Abraham: "Father of a multitude" (Gen 17:5).',
+    c: 'w', s: 2008, e: 2183, place: 'hebron',
+    m: [[2083, 'Called from Haran'], [2107, 'Abram → Abraham']], ren: { at: 2107, to: 'Abraham' },
+    x: ['Born AM 2008 (since Abram leaves Haran at 75 when Terah dies at 205, Gen 11:32; 12:4).', 'Journeys from Ur → Haran → Sichem → Bethel → Egypt → Hebron (Mamre).', 'Renamed Abraham at 99 (AM 2107), one year before Isaac’s birth; dies at 175 (AM 2183).'],
+    ref: 'Genesis 11:27–25:10', ev: 'DIRECT + CALCULATED'
+  },
+  {
+    n: 'Sarai (Sarah)', heb: 'שָׂרַי → שָׂרָה (Śāray → Śārāh)', meaning: '"My princess" / "Princess" (archaic feminine suffix -ay shifted to -āh in Gen 17:15).',
+    c: 'p', s: 2018, e: 2145, place: 'hebron',
+    m: [[2107, 'Sarai → Sarah']], ren: { at: 2107, to: 'Sarah' },
+    x: ['Ten years younger than Abraham (Gen 17:17); born AM 2018.', 'Bears Isaac at age 90 (AM 2108); dies at 127 in Hebron (AM 2145), the only woman in Scripture whose exact age at death is recorded.'],
+    ref: 'Genesis 11:29; 17:15–17; 23:1–2', ev: 'DIRECT + CALCULATED'
+  },
+  {
+    n: 'Lot', heb: 'לוֹט (Lōṭ)', meaning: '"Covering" or "veil."',
+    c: 't', s: 2030, w: [2015, 2045], e: 2120, ord: 1, place: 'sodom',
+    x: ['Son of Abram’s brother Aran (Haran); accompanied Abram from Ur to Haran and Canaan (Gen 11:27, 31; 12:5).', 'Separated from Abram and settled in Sodom; rescued from the destruction of the Cities of the Plain (Gen 13; 19).'],
+    ref: 'Genesis 11:27; 13:5–13; 19:1–38', ev: 'INFERRED WINDOW'
+  },
+
+  { g: 'ISAAC, JACOB & THE TWELVE TRIBES' },
+  {
+    n: 'Isaac', heb: 'יִצְחָק (Yiṣḥāq)', meaning: '"He laughs" (wordplay on Abraham and Sarah’s laughter, Gen 17:17; 18:12; 21:6).',
+    c: 'g', s: 2108, e: 2288, place: 'gerara',
+    x: ['Born when Abraham is 100 (AM 2108). Twins Esau and Jacob born when Isaac is 60 (AM 2168).', 'Dies at 180 (AM 2288): alive when Joseph is sold, dies the year before Joseph becomes vizier.'],
+    ref: 'Genesis 21:1–5; 25:26; 35:28', ev: 'DIRECT + CALCULATED'
+  },
+  {
+    n: 'Jacob', heb: 'יַעֲקֹב → יִשְׂרָאֵל (Yaʿăqōḇ → Yiśrāʾēl)', meaning: 'Jacob: "Heel-catcher / supplanter." Israel: "He strives with God" (Gen 32:28).',
+    c: 't', s: 2168, e: 2315, place: 'bethel',
+    m: [[2265, 'Jacob → Israel (inferred)', 1], [2298, 'Enters Egypt at 130']], ren: { at: 2265, to: 'Israel' },
+    x: ['Born AM 2168. Flees to Laban in Haran; renamed Israel at the Jabbok (~AM 2265).', 'Enters Goshen in Egypt at 130 (AM 2298); dies at 147 (AM 2315).'],
+    ref: 'Genesis 25:26; 32:28; 47:9, 28', ev: 'DIRECT + INFERRED'
+  },
+  { n: 'Reuben', heb: 'רְאוּבֵן (Rəʾûḇēn)', meaning: '"Behold, a son!"', c: 'g', mom: 'Leah', o: 0, place: 'haran' },
+  { n: 'Simeon', heb: 'שִׁמְעוֹן (Šimʿōn)', meaning: '"Hearing" (from šāmaʿ).', c: 'g', mom: 'Leah', o: 1, place: 'haran' },
+  { n: 'Levi', heb: 'לֵוִי (Lēwî)', meaning: '"Attached / joined."', c: 'g', mom: 'Leah', o: 2, place: 'haran', more: 'Levi’s age at death, 137, is stated (Ex 6:16), bridging to Moses.' },
+  { n: 'Judah', heb: 'יְהוּדָה (Yəhûḏāh)', meaning: '"Praise" (from yāḏāh).', c: 'g', mom: 'Leah', o: 3, place: 'hebron', more: 'Ancestor of the royal Davidic line and Jesus Christ (Gen 49:10; Mt 1:2–3).' },
+  { n: 'Dan', heb: 'דָּן (Dān)', meaning: '"Judge."', c: 't', mom: 'Bilhah', o: 4, place: 'haran' },
+  { n: 'Naphtali', heb: 'נַפְתָּלִי (Nap̄tālî)', meaning: '"My wrestling."', c: 't', mom: 'Bilhah', o: 5, place: 'haran' },
+  { n: 'Gad', heb: 'גָּד (Gāḏ)', meaning: '"Good fortune / troop."', c: 'w', mom: 'Zilpah', o: 6, place: 'haran' },
+  { n: 'Asher', heb: 'אָשֵׁר (ʾĀšēr)', meaning: '"Happy / blessed."', c: 'w', mom: 'Zilpah', o: 7, place: 'haran' },
+  { n: 'Issachar', heb: 'יִשָּׂשכָר (Yiśśāśḵār)', meaning: '"There is recompense / hire."', c: 'g', mom: 'Leah', o: 8, place: 'haran' },
+  { n: 'Zebulun', heb: 'זְבוּלֻן (Zəḇûlun)', meaning: '"Dwelling / honor."', c: 'g', mom: 'Leah', o: 9, place: 'haran' },
+  {
+    n: 'Joseph', heb: 'יוֹסֵף (Yôsēp̄)', meaning: '"May He add" (wordplay on ʾāsap̄ "taken away" and yāsap̄ "add", Gen 30:23–24).',
+    c: 'p', s: 2259, e: 2369, solid: 1, place: 'goshen',
+    m: [[2276, 'Sold at 17'], [2289, 'Vizier of Egypt at 30']],
+    x: ['Born when Jacob is 91 (since Jacob is 130 when Joseph is 39, AM 2298).', 'Sold into Egypt at 17 (AM 2276), rises to vizier at 30 (AM 2289), dies at 110 (AM 2369).'],
+    ref: 'Genesis 30:24; 37:2; 41:46; 50:26', ev: 'CALCULATED'
+  },
+  {
+    n: 'Benjamin', heb: 'בִּנְיָמִין (Binyāmîn)', meaning: '"Son of the right hand" (called Ben-oni, "Son of my sorrow," by Rachel, Gen 35:18).',
+    c: 'p', s: 2266, w: [2265, 2276], e: 2315, ord: 1, place: 'bethel',
+    x: ['Born near Bethlehem/Ephrath after Jacob leaves Haran; Rachel dies in childbirth.', 'Ordered before Joseph’s sale at 17; accompanies brothers to Egypt during the famine.'],
+    ref: 'Genesis 35:16–20; 43; 50:12', ev: 'INFERRED WINDOW'
+  },
+  {
+    n: 'Manasseh & Ephraim', heb: 'מְנַשֶּׁה / אֶפְרַיִם', meaning: 'Manasseh: "Causing to forget." Ephraim: "Doubly fruitful" (Gen 41:51–52).',
+    c: 'm', s: 2290, w: [2289, 2296], e: 2315, ord: 1, from: 1, place: 'goshen',
+    x: ['Sons of Joseph and Asenath born in Egypt before the seven famine years.', 'Adopted by Jacob (Gen 48:5), elevating Joseph’s house into two tribes of Israel.'],
+    ref: 'Genesis 41:50–52; 48:1–20', ev: 'DIRECT + INFERRED WINDOW'
+  },
+
+  { g: 'EXODUS TO DAVIDIC MONARCHY' },
+  {
+    n: 'Moses', heb: 'מֹשֶׁה (Mōšeh)', meaning: '"Drawn out" (from Hebrew māšāh, Ex 2:10; also linked to Egyptian mose, "child/born").',
+    c: 'w', rel: [-80, 40], solid: 1, place: 'sinai',
+    x: function() {
+      return [
+        'Age 80 at the Exodus (Ex 7:7), dies at 120 on Mount Nebo (Dt 34:7): AM ' + (E - 80) + '–' + (E + 40) + ' on the selected reading.',
+        'Line: Levi (137) → Kohath (133) → Amram (137) → Moses (Ex 6:16–20).'
+      ];
+    },
+    ref: 'Exodus 2:10; 6:16–20; 7:7; Deuteronomy 34:7', ev: 'CALCULATED FROM EXODUS',
+    pen: 'Scripture explicitly records Moses writing laws, itineraries, and songs (Ex 24:4; Num 33:2; Dt 31:9, 22).'
+  },
+  {
+    n: 'Joshua', heb: 'יְהוֹשֻׁעַ (Yəhôšuaʿ)', meaning: '"The Lord is salvation" (originally Hoshea, renamed by Moses, Num 13:16; Greek: Iēsous).',
+    c: 't', rel: [0, 47], ord: 1, place: 'sichem',
+    x: ['First named at Rephidim (Ex 17:9); leads Israel into Canaan and renews the covenant at Sichem.', 'Dies at 110 (Josh 24:29); birth year not stated, bar reflects active leadership from the Exodus.'],
+    ref: 'Exodus 17:9; Numbers 13:16; Joshua 24:1, 29', ev: 'FIRST APPEARANCE, END INFERRED',
+    pen: 'Joshua 24:26 states he wrote these words in the Book of the Law of God.'
+  },
+  {
+    n: 'Line of Judah', heb: 'פֶּרֶץ → יִשַׁי (Pereṣ → Yišay)', meaning: 'Perez, Hezron, Ram, Amminadab, Nahshon, Salmon, Boaz, Obed, Jesse.',
+    c: 'g', lin: 1, ord: 1, place: 'hebron',
+    x: function() {
+      return [
+        'Ruth 4:18–22 and Matthew 1:3–6 preserve the 10-generation royal bridge from Judah to David.',
+        'Nahshon (leader of Judah at Sinai, Num 1:7) anchors the middle of the genealogy at the Exodus.'
+      ];
+    },
+    ref: 'Ruth 4:18–22; 1 Chronicles 2:3–15; Matthew 1:3–6', ev: 'ORDER ONLY'
+  },
+  {
+    n: 'Samuel & Saul', heb: 'שְׁמוּאֵל / שָׁאוּל', meaning: 'Samuel: "Name of God / Heard of God." Saul: "Asked for."',
+    c: 't', rel: [397, 437], ord: 1, place: 'jerusalem',
+    x: ['Samuel judges Israel and anoints Saul (1 Sam 10) and later David (1 Sam 16).', 'Saul reigns 40 years (Acts 13:21); falls at Mount Gilboa, opening the throne to David.'],
+    ref: '1 Samuel 1–31; Acts 13:21', ev: 'INFERRED (REIGN LENGTH)',
+    pen: '1 Sam 10:25 notes Samuel wrote the charter of the kingdom in a book.'
+  },
+  {
+    n: 'David', heb: 'דָּוִד (Dāwiḏ)', meaning: '"Beloved."',
+    c: 'p', rel: [407, 477], solid: 1, place: 'jerusalem',
+    m: [[437, 'King of Judah'], [444, 'King of all Israel']],
+    x: function() {
+      return [
+        'Born AM ' + (E + 407) + '; reigns 7 years in Hebron (AM ' + (E + 437) + ') and 33 years in Jerusalem (AM ' + (E + 444) + '); dies at 70 (AM ' + (E + 477) + ').',
+        'Anchored by 1 Kings 6:1: Solomon’s 4th year is 480 years after the Exodus (MT).'
+      ];
+    },
+    ref: '1 Samuel 16 – 2 Samuel 5; 1 Kings 2:10–11; 6:1', ev: 'CALCULATED FROM EXODUS',
+    pen: 'Traditional author of the Psalter; 2 Sam 22 (song of deliverance), 2 Sam 23:1–7 (last words), and Temple plans (1 Chr 28:19).'
+  }
+];
+
+// =========================================================================
+// SVG HELPER & GIS MAP ENGINE
+// =========================================================================
+var NS = 'http://www.w3.org/2000/svg', sv = $('sv'), labs = $('labs'), sel0 = 15, t = 0, play = true, last = 0, cur, sc = $('sc'), SL = $('sl'), atlas = $('atlas-svg');
+
+function En(tag, attrs, parent) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || sv).appendChild(e);
+  return e;
+}
+
+function buildAtlas() {
+  atlas.innerHTML = '';
+  // Base parchment ocean/land geography
+  En('rect', { x: 0, y: 0, width: 900, height: 460, fill: 'var(--land)' }, atlas);
+  // Mediterranean Sea
+  En('path', { d: 'M0,85 L345,85 C338,145 342,210 330,275 C315,315 265,330 185,332 L0,332 Z', fill: 'var(--sea)' }, atlas);
+  // Red Sea & Gulf of Suez / Aqaba
+  En('path', { d: 'M245,355 L268,395 L285,365 L295,375 L340,460 L265,460 Z', fill: 'var(--sea)' }, atlas);
+  // Persian Gulf
+  En('path', { d: 'M748,332 C795,355 855,390 900,415 L900,460 L785,460 C760,415 745,370 748,332 Z', fill: 'var(--sea)' }, atlas);
+  // Black Sea & Caspian edge
+  En('path', { d: 'M120,0 L430,0 C410,32 310,42 180,28 Z', fill: 'var(--sea)' }, atlas);
+  En('path', { d: 'M640,0 L740,0 C735,45 710,75 660,70 C635,50 632,20 640,0 Z', fill: 'var(--sea)' }, atlas);
+
+  // Major Rivers: Nile, Euphrates, Tigris, Jordan
+  En('path', { d: 'M215,460 Q222,390 225,345 L208,325 M225,345 L242,326', stroke: '#5c93b8', 'stroke-width': 3, fill: 'none', opacity: 0.7 }, atlas);
+  // Euphrates
+  En('path', { d: 'M460,95 C475,145 520,185 595,230 C645,265 695,305 748,332', stroke: '#5c93b8', 'stroke-width': 3, fill: 'none', opacity: 0.75 }, atlas);
+  // Tigris
+  En('path', { d: 'M535,105 C575,135 605,175 645,235 C685,280 725,312 748,332', stroke: '#5c93b8', 'stroke-width': 3, fill: 'none', opacity: 0.75 }, atlas);
+  // Jordan River & Dead Sea
+  En('path', { d: 'M362,250 L362,315', stroke: '#5c93b8', 'stroke-width': 2.2, fill: 'none', opacity: 0.75 }, atlas);
+  En('ellipse', { cx: 362, cy: 306, rx: 3.5, ry: 9, fill: '#5c93b8', opacity: 0.8 }, atlas);
+
+  // Regional Watermarks
+  [
+    { x: 140, y: 210, t: 'MEDITERRANEAN SEA', c: '#4b7a99' },
+    { x: 580, y: 210, t: 'MESOPOTAMIA / SHINAR', c: 'var(--mut)' },
+    { x: 392, y: 278, t: 'CANAAN', c: 'var(--mut)' },
+    { x: 170, y: 385, t: 'EGYPT', c: 'var(--mut)' },
+    { x: 480, y: 365, t: 'ARABIAN DESERT', c: 'var(--mut)' }
+  ].forEach(function(lbl) {
+    En('text', { x: lbl.x, y: lbl.y, 'font-size': 11, 'letter-spacing': '0.14em', fill: lbl.c, opacity: 0.65, 'font-weight': 700 }, atlas).textContent = lbl.t;
+  });
+
+  // Historical Migration Routes
+  var routes = [
+    { id: 'rt-abram', d: 'M705,310 Q590,210 472,142 Q405,205 355,268 L350,282 L344,304', col: 'var(--wine)', min: 2008, max: 2183, lbl: 'Abram’s Journey' },
+    { id: 'rt-jacob', d: 'M350,282 Q410,200 472,142 Q410,220 344,304 Q280,315 222,326', col: 'var(--teal)', min: 2168, max: 2315, lbl: 'Jacob’s Migrations' },
+    { id: 'rt-exodus', d: 'M222,326 Q245,365 278,392 Q325,345 355,268', col: 'var(--gold)', min: 2500, max: 2800, lbl: 'Exodus & Conquest' }
+  ];
+  routes.forEach(function(rt) {
+    var p = En('path', {
+      id: rt.id, d: rt.d, stroke: rt.col, 'stroke-width': 2.6,
+      'stroke-dasharray': '6 5', fill: 'none', opacity: 0.75
+    }, atlas);
+    p.dataset.min = rt.min;
+    p.dataset.max = rt.max;
+  });
+
+  // Render Pinpointed Cities & Sites
+  Object.keys(PLACES).forEach(function(key) {
+    var pl = PLACES[key];
+    var g = En('g', { id: 'pin-' + key, class: 'map-pin', transform: 'translate(' + pl.x + ',' + pl.y + ')' }, atlas);
+    g.onclick = function() { selectPlace(key); };
+    var col = pl.conf === 'Established' ? 'var(--teal)' : (pl.conf === 'Probable' ? 'var(--gold)' : 'var(--wine)');
+    En('circle', { class: 'halo', r: 11, fill: col, opacity: 0.18 }, g);
+    En('circle', { class: 'core', r: 5.2, fill: col, stroke: 'var(--bg)', 'stroke-width': 1.8 }, g);
+    var txt = En('text', { x: 8, y: 4, 'font-size': 11.5, fill: 'var(--fg)', 'font-weight': 700 }, g);
+    txt.textContent = pl.name;
+  });
+}
+
+function selectPlace(key) {
+  var pl = PLACES[key];
+  if (!pl) return;
+  $('map-focus-txt').innerHTML = '<b>Selected Site: ' + pl.name + '</b> (' + pl.lat + ', ' + pl.lon + ') — <span class="badge ' + pl.cls + '">' + pl.conf + '</span>';
+  $('panel').innerHTML =
+    '<div class="p-head">' +
+      '<div><span class="p-name">📍 ' + pl.name + '</span><span class="heb-tag">' + pl.heb + '</span></div>' +
+      '<span class="badge ' + pl.cls + '">' + pl.conf + '</span>' +
+    '</div>' +
+    '<div class="grid-meta">' +
+      '<div><span class="meta-lbl">Coordinates</span>' + pl.lat + ', ' + pl.lon + '</div>' +
+      '<div><span class="meta-lbl">Biblical Reference</span>' + pl.ref + '</div>' +
+      '<div><span class="meta-lbl">Linguistic Meaning</span>' + pl.meaning + '</div>' +
+    '</div>' +
+    '<ul>' + pl.notes.map(function(n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' +
+    '<div class="note">Methodology Note: Coordinates reflect archaeological excavations where established, and traditional or scholarly estimates where uncertain.</div>';
+}
+
+// Map Region Zoom Controls
+function setMapView(vb, btnId) {
+  atlas.setAttribute('viewBox', vb);
+  ['z-full', 'z-meso', 'z-can', 'z-egy'].forEach(function(id) {
+    $(id).classList.toggle('on', id === btnId);
+  });
+}
+$('z-full').onclick = function() { setMapView('0 0 900 460', 'z-full'); };
+$('z-meso').onclick = function() { setMapView('430 60 440 310', 'z-meso'); };
+$('z-can').onclick = function() { setMapView('290 215 150 130', 'z-can'); };
+$('z-egy').onclick = function() { setMapView('150 270 230 175', 'z-egy'); };
+$('btn-all-sites').onclick = function() {
+  showAllSites = !showAllSites;
+  $('btn-all-sites').classList.toggle('on', showAllSites);
+  $('btn-all-sites').textContent = showAllSites ? 'Show All Sites & Routes' : 'Active Era Only';
+  draw();
+};
+
+// =========================================================================
+// TIMELINE & LIFELINE RENDERING
+// =========================================================================
+function place() {
+  var J = R.filter(function(r) { return r.n === 'Judah'; })[0];
+  R.forEach(function(r) {
+    if (r.o !== undefined) {
+      r.s = 2252 + r.o * 0.7;
+      r.w = [2252, 2259];
+      r.e = 2315;
+      r.ord = 1;
+      r.x = [
+        'Mother: ' + r.mom + '. Birth order is stated in Genesis 29–30; exact birth year is not given.',
+        'The window AM 2252–2259 places the births during Jacob’s years 84–91 in Haran.'
+      ].concat(r.more ? [r.more] : []);
+      r.ref = 'Genesis 29:31–30:24; 46; 50:12–13';
+      r.ev = 'ORDER ONLY, WINDOW INFERRED';
+    }
+    if (r.rel) { r.s = E + r.rel[0]; r.e = E + r.rel[1]; }
+    if (r.lin) { r.s = J.s; r.e = E + 407; }
+    if (r.m && r.rel && r.n === 'David') {
+      r.m = [[437, 'King of Judah'], [444, 'King of all Israel']];
+    }
+  });
+}
+
+function build() {
+  sv.innerHTML = ''; labs.innerHTML = ''; place(); Z = E + 500;
+  var W = PX(Z) + 16, H = TOP + R.length * RH + 8, JI = 0;
+  sv.setAttribute('width', W); sv.setAttribute('height', H); $('sl').max = Z;
+  R.forEach(function(r, i) { if (r.n === 'Joseph') JI = i; });
+
+  // Egypt Sojourn Shading
+  En('rect', { x: PX(2298), y: TOP, width: PX(E) - PX(2298), height: H - TOP, fill: 'var(--gold)', 'fill-opacity': .07 });
+  En('text', { x: PX(2298) + 6, y: TOP + 12, 'font-size': 11, fill: 'var(--gold)' }).textContent = 'Israel in Egypt (' + (E - 2298) + ' yrs)';
+
+  for (var y = 0; y <= Z; y += 200) {
+    En('line', { x1: PX(y), x2: PX(y), y1: TOP - 6, y2: H, stroke: 'var(--mut)', 'stroke-opacity': .16 });
+    En('text', { x: PX(y), y: 18, 'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--mut)' }).textContent = 'AM ' + y;
+  }
+
+  [[1656, 'Flood'], [2083, 'Call of Abram'], [2298, 'to Egypt'], [E, 'Exodus'], [E + 480, 'Temple Yr 4']].forEach(function(f) {
+    En('line', { x1: PX(f[0]), x2: PX(f[0]), y1: TOP - 6, y2: H, stroke: 'var(--gold)', 'stroke-opacity': .45, 'stroke-dasharray': '3 4' });
+    En('text', { x: PX(f[0]) + 3, y: H - 3, 'font-size': 10.5, fill: 'var(--gold)' }).textContent = f[1];
+  });
+
+  R.forEach(function(r, i) {
+    var b = document.createElement('button');
+    if (r.g) { b.className = 'g'; b.textContent = r.g; labs.appendChild(b); return; }
+    r.i = i; b.onclick = function() { sel(i); }; r.b = b; labs.appendChild(b);
+    var y = TOP + i * RH + RH / 2; r.y = y;
+
+    En('line', { class: 'lane', x1: PX(A), x2: PX(Z), y1: y, y2: y });
+    r.G = En('g', {});
+    if (r.w) {
+      En('rect', {
+        x: PX(r.w[0]), y: y - 8,
+        width: Math.max(6, PX(r.w[1]) - PX(r.w[0])), height: 16,
+        fill: C[r.c], 'fill-opacity': .18, stroke: C[r.c], 'stroke-dasharray': '3 3'
+      }, r.G);
+    }
+    r.bar = En('line', { y1: y, y2: y, 'stroke-width': 4.8, 'stroke-linecap': 'round', stroke: C[r.c] }, r.G);
+    if (r.ord) r.bar.setAttribute('stroke-dasharray', '2 5');
+    r.dot = En('circle', { r: 6, cy: y, fill: C[r.c] }, r.G);
+
+    if (r.m) {
+      r.mk = [];
+      r.m.forEach(function(m) {
+        var at = m[0] > 1800 ? m[0] : E + m[0], g = En('g', {});
+        En('path', {
+          d: 'M' + PX(at) + ',' + (y - 8) + ' l6,8 l-6,8 l-6,-8z',
+          fill: 'var(--bg)', stroke: C[r.c], 'stroke-width': m[2] ? 1.5 : 2.3,
+          'stroke-dasharray': m[2] ? '2 2' : '0'
+        }, g);
+        En('text', { x: PX(at) + 10, y: y - 7, 'font-size': 11, fill: C[r.c], 'font-weight': 700 }, g).textContent = m[1];
+        g.at = at; r.mk.push(g);
+      });
+    }
+    if (r.from) {
+      r.br = En('path', {
+        d: 'M' + PX(2289) + ',' + (TOP + JI * RH + RH / 2) + ' C' + (PX(2289) + 28) + ',' + (TOP + JI * RH + RH / 2) + ' ' + (PX(2289) + 28) + ',' + y + ' ' + PX(r.s) + ',' + y,
+        fill: 'none', stroke: C.p, 'stroke-width': 1.8, 'stroke-opacity': .7
+      });
+    }
+  });
+
+  cur = En('line', { y1: TOP - 8, y2: H, stroke: 'var(--gold)', 'stroke-width': 2 });
+  $('mt').classList.toggle('on', E === 2728);
+  $('sh').classList.toggle('on', E === 2513);
+  $('egnote').textContent = 'Exodus set at AM ' + E + '. Switching between MT (430 yrs in Egypt) and LXX/SP (430 yrs from Abram’s call) shifts post-Egypt dates by 215 years while leaving Genesis 1–50 untouched.';
+  buildEv(); CN = -1; sel(sel0); draw();
+}
+
+function draw() {
+  $('yr').textContent = 'AM ' + Math.round(t);
+  SL.value = t;
+  var activePlaces = {};
+
+  R.forEach(function(r) {
+    if (r.g) return;
+    var on = t >= r.s;
+    r.G.style.display = on ? '' : 'none';
+    var end = Math.min(t, r.e);
+    if (on) {
+      r.bar.setAttribute('x1', PX(r.s));
+      r.bar.setAttribute('x2', PX(end));
+      r.dot.setAttribute('cx', PX(end));
+      var d = t > r.e;
+      r.dot.setAttribute('fill', d ? 'var(--bg)' : C[r.c]);
+      r.dot.setAttribute('stroke', C[r.c]);
+      r.dot.setAttribute('stroke-width', d ? 2.2 : 0);
+      if (t <= r.e && r.place) activePlaces[r.place] = true;
+    }
+    var nm = r.n;
+    if (r.ren && t >= r.ren.at) nm = r.n + ' → ' + r.ren.to;
+    r.b.textContent = nm;
+    if (r.mk) r.mk.forEach(function(g) { g.style.display = t >= g.at ? '' : 'none'; });
+    if (r.br) r.br.style.display = t >= r.s ? '' : 'none';
+  });
+
+  // Update Map Pins & Routes based on active era or "Show All Sites" toggle
+  Object.keys(PLACES).forEach(function(key) {
+    var pin = $('pin-' + key);
+    if (!pin) return;
+    var isAct = !!activePlaces[key];
+    pin.style.display = (showAllSites || isAct) ? '' : 'none';
+    var halo = pin.querySelector('.halo');
+    if (halo) {
+      halo.setAttribute('r', isAct ? 15 : 9);
+      halo.setAttribute('opacity', isAct ? 0.42 : 0.14);
+    }
+  });
+
+  ['rt-abram', 'rt-jacob', 'rt-exodus'].forEach(function(id) {
+    var el = $(id);
+    if (!el) return;
+    var min = +el.dataset.min, max = +el.dataset.max;
+    var active = (t >= min && t <= max);
+    el.style.display = (showAllSites || active) ? '' : 'none';
+    el.setAttribute('opacity', active ? '0.95' : '0.28');
+    el.setAttribute('stroke-width', active ? '3.4' : '2');
+  });
+
+  var x = PX(t);
+  cur.setAttribute('x1', x); cur.setAttribute('x2', x);
+
+  var a = R.filter(function(r) { return !r.g && t >= r.s && t <= r.e; });
+  $('alive').innerHTML = a.map(function(r) {
+    return '<span onclick="sel(' + r.i + ')">' + r.b.textContent + (r.ord || r.lin ? '' : ' · ' + Math.floor(t - r.s)) + '</span>';
+  }).join('') || '<span>no one listed yet</span>';
+
+  if (play) sc.scrollLeft = Math.max(0, x - sc.clientWidth * 0.55);
+  focus(); chron();
+}
+
+var EV = [], CN = -1;
+function buildEv() {
+  EV = [
+    [1656, 'The Great Flood (Gen 7:6)', 'g'],
+    [1850, 'Tower of Babel & Dispersion in Shinar (Gen 11)', 'w', 1],
+    [2083, 'Abram called from Haran to Canaan (Gen 12:4)', 'w'],
+    [2276, 'Joseph sold into Egypt at age 17 (Gen 37:2)', 'p'],
+    [2298, 'Jacob enters Goshen in Egypt at age 130 (Gen 47:9)', 't'],
+    [E, 'The Exodus from Egypt (Ex 12:40)', 'w'],
+    [E + 480, 'Solomon’s 4th Year / Temple Begun (1 Kgs 6:1)', 'm']
+  ].map(function(a) { return { at: a[0], tx: a[1], c: a[2], inf: a[3] }; });
+
+  var sons = 0;
+  R.forEach(function(r) {
+    if (r.g) return;
+    if (r.o !== undefined) {
+      if (!sons) { sons = 1; EV.push({ at: 2252, tx: 'Jacob’s sons begin to be born in Haran (order only)', c: 'g', inf: 1 }); }
+      return;
+    }
+    if (r.lin) return;
+    if (!r.ord) EV.push({ at: r.s, tx: r.n + ' is born', c: r.c });
+    else if (r.n === 'Benjamin' || r.n === 'Manasseh & Ephraim') EV.push({ at: r.s, tx: r.n + ' born', c: r.c, inf: 1 });
+    else if (r.n === 'Joshua') EV.push({ at: r.s, tx: 'Joshua first named at Rephidim (Ex 17:9)', c: r.c, inf: 1 });
+    else if (r.n === 'Samuel & Saul') EV.push({ at: r.s, tx: 'Saul begins 40-year reign (Acts 13:21)', c: r.c, inf: 1 });
+
+    if (!r.ord) EV.push({ at: r.e, tx: r.n + (r.ren ? ' → ' + r.ren.to : '') + ' dies, aged ' + (r.e - r.s), c: r.c });
+    (r.m || []).forEach(function(m) {
+      var at = m[0] > 1800 ? m[0] : E + m[0];
+      EV.push({ at: at, tx: m[1].indexOf('→') > -1 ? m[1] : r.n + ': ' + m[1], c: r.c, inf: m[2] });
+    });
+  });
+  EV.sort(function(a, b) { return a.at - b.at; });
+}
+
+function chron() {
+  var n = 0;
+  for (; n < EV.length && EV[n].at <= t; n++);
+  if (n === CN) return;
+  CN = n;
+  $('chron').innerHTML = EV.slice(0, n).reverse().map(function(e) {
+    return '<div><i style="background:' + C[e.c] + '"></i><b>AM ' + Math.round(e.at) + '</b> ' + e.tx + (e.inf ? '<em>(inferred)</em>' : '') + '</div>';
+  }).join('') || '<div><em>Scrub or press Play to advance from AM 0 (Creation).</em></div>';
+  $('chron').scrollTop = 0;
+}
+
+function focus() {
+  var W = 160, h = 16, f = $('fc'), L = R.filter(function(r) { return !r.g && r.s <= t + W && r.e >= t - W; });
+  var al = L.filter(function(r) { return t >= r.s && t <= r.e; }), up = L.filter(function(r) { return r.s > t; }), en = L.filter(function(r) { return t > r.e; });
+  var rows = al.concat(up, en).slice(0, 7), x = function(v) { return 500 + (v - t) / W * 480; };
+  var s = '<line x1="500" x2="500" y1="0" y2="145" stroke="var(--gold)" stroke-width="2"/><text x="10" y="140" font-size="11" fill="var(--mut)">← past</text><text x="990" y="140" font-size="11" fill="var(--mut)" text-anchor="end">future →</text>';
+  rows.forEach(function(r, i) {
+    var y = 18 + i * h, a = Math.max(x(r.s), 20), b = Math.min(x(r.e), 990), c = C[r.c], on = t >= r.s;
+    if (b > a) s += '<line x1="' + a + '" x2="' + b + '" y1="' + y + '" y2="' + y + '" stroke="' + c + '" stroke-width="5" stroke-linecap="round" ' + (r.ord || !on ? 'stroke-dasharray="2 6"' : '') + ' stroke-opacity="' + (t > r.e ? 0.35 : 1) + '"/>';
+    if (on && t <= r.e) s += '<circle cx="500" cy="' + y + '" r="6" fill="' + c + '"/>';
+    s += '<text x="' + Math.min(Math.max(a, 12), 740) + '" y="' + (y - 5) + '" font-size="11.5" font-weight="700" fill="' + c + '">' + r.b.textContent + (on ? '' : ' · in ' + Math.ceil(r.s - t) + ' yrs') + '</text>';
+  });
+  var more = L.length - rows.length;
+  if (more > 0) s += '<text x="990" y="11" font-size="11" fill="var(--mut)" text-anchor="end">+' + more + ' more nearby</text>';
+  f.innerHTML = s;
+  var nx = R.filter(function(r) { return !r.g && r.s > t; }).sort(function(p, q) { return p.s - q.s; })[0];
+  $('next').textContent = nx ? 'Next to appear: ' + nx.n + ' in ' + Math.ceil(nx.s - t) + ' years (AM ' + Math.round(nx.s) + ')' : 'Timeline endpoint reached.';
+}
+
+function tick(ts) {
+  if (play) {
+    if (last) t += (ts - last) / 1000 * (+$('sp').value);
+    if (t >= Z - 20) { t = Z - 20; play = false; $('pl').textContent = '▶ Play'; }
+    draw();
+  }
+  last = ts;
+  requestAnimationFrame(tick);
+}
+
+// Three-List Investigation Panel Renderer
+function sel(i) {
+  sel0 = i;
+  var r = R[i];
+  if (!r || r.g) return;
+  var x = typeof r.x === 'function' ? r.x() : r.x;
+  R.forEach(function(q) { if (q.b) q.b.classList.toggle('on', q === r); });
+
+  var pl = r.place ? PLACES[r.place] : null;
+  var placeHtml = pl
+    ? '<b>' + pl.name + '</b> (' + pl.lat + ', ' + pl.lon + ') — <span class="badge ' + pl.cls + '">' + pl.conf + '</span><br><span class="note">' + pl.notes[0] + '</span>'
+    : 'No single fixed archaeological coordinate attributed in Scripture.';
+
+  $('panel').innerHTML =
+    '<div class="p-head">' +
+      '<div><span class="p-name">' + r.n + (r.ren ? ' → ' + r.ren.to : '') + '</span>' +
+      (r.heb ? '<span class="heb-tag">' + r.heb + '</span>' : '') + '</div>' +
+      '<span class="ev">' + r.ev + '</span>' +
+    '</div>' +
+    '<div class="grid-meta">' +
+      '<div><span class="meta-lbl">List 1: Lifespan / Span</span>' + (r.ord || r.lin ? 'Order / Window (~AM ' + Math.round(r.s) + '–' + Math.round(r.e) + ')' : 'AM ' + r.s + ' – AM ' + r.e + ' (' + (r.e - r.s) + ' yrs)') + '</div>' +
+      '<div><span class="meta-lbl">List 3: Hebrew Root &amp; Meaning</span>' + (r.meaning || 'Preserved in biblical register.') + '</div>' +
+      '<div><span class="meta-lbl">List 2: Associated Geography</span>' + (pl ? '<a href="#map-wrap" onclick="selectPlace(\'' + r.place + '\');return false;" style="color:var(--gold);font-weight:700;">' + pl.name + ' (' + pl.lat + ')</a>' : 'Mesopotamia / Canaan') + '</div>' +
+    '</div>' +
+    '<ul>' + x.map(function(s) { return '<li>' + s + '</li>'; }).join('') + '</ul>' +
+    (r.trad ? '<div class="note" style="margin-top:6px;"><b>Tradition &amp; Textual Comparison:</b> ' + r.trad + '</div>' : '') +
+    '<div class="note" style="margin-top:6px;"><b>Primary References:</b> ' + r.ref + '</div>' +
+    '<div class="voice">' +
+      '<div class="note"><b>List 2 Geographical Note:</b> ' + placeHtml + '</div>' +
+      '<div class="note" style="margin-top:4px;"><b>Own Pen Attribution:</b> ' + (r.pen || PEN) + '</div>' +
+    '</div>';
+}
+
+// Controls & Event Bindings
+$('pl').onclick = function() { play = !play; $('pl').textContent = play ? '⏸ Pause' : '▶ Play'; };
+$('rs').onclick = function() { t = 0; play = true; $('pl').textContent = '⏸ Pause'; draw(); };
+$('jump-abram').onclick = function() { t = 2008; play = false; $('pl').textContent = '▶ Play'; sel(15); draw(); };
+SL.oninput = function() { t = +SL.value; play = false; $('pl').textContent = '▶ Play'; draw(); };
+$('sp').oninput = function() { $('spv').textContent = $('sp').value + ' yrs/sec'; }; $('sp').oninput();
+$('zm').oninput = function() { K = +$('zm').value; build(); };
+$('mt').onclick = function() { E = 2728; build(); };
+$('sh').onclick = function() { E = 2513; build(); };
+$('theme-toggle').onclick = function() {
+  var curTheme = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', curTheme === 'dark' ? 'light' : 'dark');
+};
+
+buildAtlas();
+build();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

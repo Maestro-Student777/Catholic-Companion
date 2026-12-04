@@ -116,6 +116,7 @@ svg{max-width:100%;height:auto;overflow:visible}
 .ctl{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .ctl button{background:var(--gold);color:var(--bg);border:0;border-radius:20px;padding:8px 16px;font:inherit;cursor:pointer}
 .ctl button.alt{background:var(--card);color:var(--gold);border:1px solid var(--gold)}
+.deck-link{display:inline-block;background:var(--gold);color:var(--bg);border-radius:20px;padding:8px 16px;font:inherit;font-size:.9rem;text-decoration:none;border:1px solid var(--gold)}.deck-link.alt{background:var(--card);color:var(--gold)}.deck-link:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .ctl span{color:var(--mut);font-variant-numeric:tabular-nums;min-width:64px}
 .acard{position:relative;overflow:hidden;background:var(--card);border-radius:18px;width:100%;max-width:480px;min-height:270px;padding:26px 22px;border-top:4px solid var(--gold)}
 .acard>.in2{position:relative;z-index:1}
@@ -322,6 +323,15 @@ svg{max-width:100%;height:auto;overflow:visible}
 </div>
 </div>
 <p class="note">Pin style shows accuracy: a solid dot is a documented place, a ring is traditional or region only, and a small dim dot is the see (Rome) when a birthplace is not available. Tap the globe to let it spin, or drag it sideways.</p>
+</div>
+</section>
+
+<section id="patriarchal">
+<div class="reveal">
+<h2>The Patriarchal &amp; Biblical Master Timeline</h2>
+<p>Open the supplied timeline and Near East atlas for a closer look at 40 biblical timeline records, from Adam through David. Then explore the complete 353-entry collection on the globe.</p>
+<div class="ctl"><a class="deck-link" href="./patriarchal-atlas.html">Open the timeline &amp; atlas →</a><a class="deck-link alt" href="./index.html?globe=all&amp;entry=1#story">See all 353 entries on the globe 🌍</a></div>
+<p class="note">The timeline distinguishes stated, calculated, inferred, traditional, and disputed details. Its chronology follows the supplied Masoretic timeline and notes alternate textual witnesses.</p>
 </div>
 </section>
 
@@ -1596,7 +1606,13 @@ cv.addEventListener('pointerdown',function(e){drag={x:e.clientX};cv._moved=false
 window.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x;if(Math.abs(dx)>3)cv._moved=true;lon0-=dx*0.4;drag.x=e.clientX;});
 window.addEventListener('pointerup',function(){drag=null;setTimeout(function(){cv._moved=false;},0);});
 size();window.addEventListener('resize',size);
-sel(0);focus=false;act=-1;circles.forEach(function(c){c.classList.remove('on');});$('cnum').textContent='tap a dot or a pin';
+var launchParams=new URLSearchParams(window.location.search),launchEntry=Number(launchParams.get('entry'));
+if(launchParams.get('globe')==='all'){
+ setMode('en');
+ selE(launchEntry>=1&&launchEntry<=353?launchEntry:1);
+}else{
+ sel(0);focus=false;act=-1;circles.forEach(function(c){c.classList.remove('on');});$('cnum').textContent='tap a dot or a pin';
+}
 })();
 </script>
 <div id="md9" role="dialog" aria-modal="true"><div class="pn wide"><button class="x" id="xb9" aria-label="Close">&#10005;</button><h3 style="margin-top:20px">Fire and Form</h3><div class="tabs" id="fftabm" style="margin-top:8px"><button class="on" data-t="0">Fire & Form (28)</button><button class="" data-t="1">Living Flame (209)</button><button class="" data-t="2">Without (76)</button><button class="" data-t="3">With (76)</button><button class="" data-t="4">Together (98)</button><button class="" data-t="5">More themes (164)</button></div><div id="ffm0" data-pr style="padding:6px 16px 0;display:flex;flex-direction:column;align-items:center"></div><div id="ffm1" data-pr style="padding:6px 16px 0;display:none;flex-direction:column;align-items:center"></div><div id="ffm2" data-pr style="padding:6px 16px 0;display:none;flex-direction:column;align-items:center"></div><div id="ffm3" data-pr style="padding:6px 16px 0;display:none;flex-direction:column;align-items:center"></div><div id="ffm4" data-pr style="padding:6px 16px 0;display:none;flex-direction:column;align-items:center"></div><div id="ffm5" data-pr style="padding:6px 16px 0;display:none;flex-direction:column;align-items:center"></div></div></div>

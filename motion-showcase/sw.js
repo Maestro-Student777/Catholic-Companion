@@ -1,11 +1,13 @@
+/usr/local/Homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 /* Catholic Companion · Motion Showcase
  * Versioned, same-origin-only cache. Bump CACHE_NAME when changing this worker.
  */
 "use strict";
 
-const CACHE_NAME = "cc-motion-showcase-v3";
+const CACHE_NAME = "cc-motion-showcase-v4";
 const SHELL_ASSETS = [
   new URL("./manifest.webmanifest", self.registration.scope).href,
+  new URL("./patriarchal-atlas.html", self.registration.scope).href,
   new URL("./icons/motion-showcase.svg", self.registration.scope).href,
   new URL("./icons/motion-showcase-192.png", self.registration.scope).href,
   new URL("./icons/motion-showcase-512.png", self.registration.scope).href

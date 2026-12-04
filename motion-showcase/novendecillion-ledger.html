@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catholic Companion: Novendecillion Forensic & Liturgical Engine</title>
+    <!-- Tailwind CSS for responsive layout & structure -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-bright: #f5d76e;
+            --parchment: #f4e4bc;
+            --parchment-dark: #e6d09c;
+            --ink: #0d0d0d;
+            --crimson: #800000;
+            --crimson-bright: #a81c1c;
+            --dark-bg: #141210;
+            --card-bg: #1e1b18;
+            --border-subtle: #383024;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background-color: var(--ink);
+            color: var(--parchment);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            background-image: radial-gradient(circle at 50% 0%, #241811 0%, #0d0d0d 75%);
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #4a3b18; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+        header {
+            background: linear-gradient(180deg, #000000 0%, #160c0c 100%);
+            border-bottom: 2px solid var(--gold);
+            padding: 12px 20px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+            z-index: 20;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tab-btn {
+            background: #1c1915;
+            color: var(--gold);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            padding: 7px 14px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: bold;
+            letter-spacing: 0.4px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--gold);
+            background: #2b241a;
+            transform: translateY(-1px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--gold) 0%, #b38f22 100%);
+            color: #0d0d0d;
+            border-color: #fff;
+            box-shadow: 0 0 14px rgba(212, 175, 55, 0.45);
+        }
+
+        .main-view {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 4% 40px 4%;
+            display: none;
+        }
+
+        .main-view.active {
+            display: block;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Ledger & Era Headers */
+        .era-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid var(--gold);
+            background: linear-gradient(90deg, rgba(128, 0, 0, 0.45) 0%, rgba(30, 27, 24, 0.4) 100%);
+            padding: 10px 16px;
+            margin: 22px 0 10px 0;
+            border-radius: 0 6px 6px 0;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        .node-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 10px;
+            border-bottom: 1px solid #26221d;
+            align-items: center;
+            transition: background 0.15s;
+            border-radius: 6px;
+        }
+
+        .node-row:hover {
+            background: rgba(212, 175, 55, 0.04);
+        }
+
+        .node-id {
+            color: #8c7a5b;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            width: 38px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .node-label-wrap {
+            flex: 1.2;
+            min-width: 210px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .node-label {
+            font-weight: bold;
+            font-size: 0.95em;
+            color: var(--parchment);
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            flex: 3;
+            align-items: center;
+        }
+
+        .btn {
+            background: #171512;
+            border: 1px solid #3a332a;
+            color: #b8aa90;
+            padding: 7px 12px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 0.82em;
+            text-align: left;
+            transition: all 0.18s;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            border-color: var(--gold);
+            color: #fff;
+            background: #241f18;
+        }
+
+        .btn.active {
+            background: var(--gold);
+            color: #0d0d0d;
+            font-weight: bold;
+            border-color: #fff6d6;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-crimson {
+            background: var(--crimson);
+            color: var(--parchment);
+            border: 1px solid var(--gold);
+            font-weight: bold;
+        }
+
+        .btn-crimson:hover {
+            background: var(--crimson-bright);
+            color: #fff;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold) 0%, #b58e20 100%);
+            color: #0d0d0d;
+            border: 1px solid #fff3c4;
+            font-weight: bold;
+        }
+
+        .btn-gold:hover {
+            filter: brightness(1.08);
+            color: #000;
+        }
+
+        .add-btn {
+            background: rgba(128, 0, 0, 0.25);
+            color: var(--gold);
+            border: 1px dashed var(--gold);
+            text-align: center;
+        }
+
+        .add-btn:hover {
+            background: var(--gold);
+            color: #000;
+            border-style: solid;
+        }
+
+        .diag-badge {
+            background: #2b1818;
+            color: var(--gold);
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .diag-badge:hover {
+            background: var(--gold);
+            color: #000;
+        }
+
+        /* Parchment Cards */
+        .parchment-panel {
+            background-color: var(--parchment);
+            color: var(--ink);
+            border-radius: 8px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+        }
+
+        .dark-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--gold);
+            border-radius: 6px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        /* Storybook Interactive Text */
+        .character {
+            color: var(--crimson);
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-color: var(--gold);
+            text-decoration-thickness: 2px;
+            padding: 0 2px;
+            border-radius: 3px;
+            transition: background 0.15s;
+        }
+
+        .character:hover {
+            background-color: rgba(212, 175, 55, 0.35);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(3px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: var(--parchment);
+            color: var(--ink);
+            width: 100%;
+            max-width: 720px;
+            border-radius: 10px;
+            border: 3px solid var(--crimson);
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.35);
+            padding: 24px;
+            position: relative;
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.6em;
+            cursor: pointer;
+            color: var(--crimson);
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
+        /* Custom Modal Prompt Box (Replaces window.prompt / alert) */
+        .input-dark {
+            background: #111;
+            border: 1px solid #4d4230;
+            color: var(--parchment);
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .input-dark:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+        }
+
+        footer {
+            background: #080706;
+            border-top: 2px solid var(--gold);
+            padding: 10px 24px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .mono-id {
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--gold);
+            word-break: break-all;
+        }
+
+        .label-small {
+            font-size: 0.65rem;
+            color: #9e8e72;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: sans-serif;
+            font-weight: bold;
+        }
+
+        /* Toast Notification */
+        #toastBanner {
+            position: fixed;
+            bottom: 85px;
+            right: 20px;
+            background: var(--crimson);
+            color: var(--parchment);
+            border: 1px solid var(--gold);
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+            z-index: 2000;
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        /* Integrated Catholic Sandbox / five-ring study synthesizer */
+        .spinner-reel{background:linear-gradient(180deg,#0d0b09 0%,#1f1a14 50%,#0d0b09 100%);border:1px solid rgba(212,175,55,.55);border-radius:8px;padding:12px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s;min-height:190px}
+        .spinner-reel.spinning{border-color:var(--gold);box-shadow:0 0 18px rgba(212,175,55,.5);animation:reelPulse .14s infinite alternate}
+        @keyframes reelPulse{from{transform:translateY(-2px);filter:brightness(1.05)}to{transform:translateY(2px);filter:brightness(1.2)}}
+        .boundary-ring-safe{border:2px solid #2e8b57;background:radial-gradient(circle at center,rgba(46,139,87,.14),rgba(15,14,12,.92))}
+        .boundary-ring-review{border:2px solid #b8860b;background:radial-gradient(circle at center,rgba(184,134,11,.12),rgba(15,14,12,.92))}
+        .ts-badge{font-family:'Courier New',monospace;font-size:.7rem;padding:2px 6px;border-radius:4px;background:#12161f;color:#93c5fd;border:1px solid #1e3a8a}
+        .audit-row{border:1px solid #44403c;background:rgba(12,10,9,.55);border-radius:8px;padding:12px}
+
+    </style>
+</head>
+<body>
+<a href="./index.html#keyc" style="position:fixed;z-index:9999;top:12px;left:12px;padding:8px 12px;background:#1a1a1a;color:#f5d76e;border-radius:999px;text-decoration:none;font:600 12px system-ui">← Motion Showcase</a>
+
+<header>
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between max-w-7xl mx-auto gap-2">
+        <div class="text-center md:text-left">
+            <div class="text-lg md:text-2xl font-bold tracking-wider" style="color: var(--gold);">
+                CATHOLIC COMPANION &amp; NOVENDECILLION LEDGER
+            </div>
+            <div class="text-xs italic" style="color: #b8a682;">
+                Research Ledger • Apostolic Continuity • Evidence &amp; Provenance
+            </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2 text-xs">
+            <button class="btn" onclick="exportLedgerJSON()" title="Export state & custom nodes as JSON">💾 Export JSON</button>
+            <button class="btn" onclick="openCustomModal('resetConfirm')" title="Reset ledger to canonical defaults">↺ Reset Defaults</button>
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" id="tab-btn-ledger" onclick="switchTab('ledger')">1. Dynamic Ledger &amp; Study Register</button>
+        <button class="tab-btn" id="tab-btn-sandbox" onclick="switchTab('sandbox')">2. Sandbox Spinner &amp; Study Synthesis</button>
+        <button class="tab-btn" id="tab-btn-corruptions" onclick="switchTab('corruptions')">3. Boundary &amp; Corruption Audit</button>
+        <button class="tab-btn" id="tab-btn-synthesis" onclick="switchTab('synthesis')">4. Two-Score Synthesis &amp; Sacraments</button>
+        <button class="tab-btn" id="tab-btn-timeline" onclick="switchTab('timeline')">5. BM Chronology Timeline</button>
+        <button class="tab-btn" id="tab-btn-storybook" onclick="switchTab('storybook')">6. Liturgical Storybook &amp; Patristic API</button>
+    </div>
+</header>
+
+<!-- ===================================================================== -->
+<!-- TAB 1: DYNAMIC 200+ NODE LEDGER & SPONTANEOUS NODE GENERATOR          -->
+<!-- ===================================================================== -->
+<div id="view-ledger" class="main-view active">
+    <div class="max-w-7xl mx-auto">
+
+        <!-- Spontaneous Node Generator Panel -->
+        <div class="dark-card mb-5" style="border-left: 4px solid var(--crimson); background: linear-gradient(135deg, #211815 0%, #171412 100%);">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base md:text-lg font-bold" style="color: var(--gold);">
+                        ⚡ Theological Study-Draft Generator &amp; 6-Filter Matrix
+                    </h2>
+                    <p class="text-xs text-stone-300 mt-0.5">
+                        Create a structured study draft for a doctrine, council, historical event, or question. Generated text is unverified until sources are added and reviewed.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="genEraSelect" class="input-dark text-xs">
+                        <option value="0">I. Primeval &amp; Patriarchal</option>
+                        <option value="1">II. Mosaic &amp; Kingdom</option>
+                        <option value="2" selected>III. Apostolic &amp; Patristic Councils</option>
+                        <option value="3">IV. Sacramental &amp; Liturgical Continuity</option>
+                    </select>
+                    <input type="text" id="spontaneousTopicInput" class="input-dark text-xs w-56 md:w-64" placeholder="e.g., Hypostatic Union, Filioque, Transubstantiation...">
+                    <button id="btnGenerateTopic" class="btn btn-gold text-xs" onclick="generateSpontaneousNode(false)">
+                        ✨ Synthesize Node
+                    </button>
+                    <button id="btnGenerateRandom" class="btn btn-crimson text-xs" onclick="generateSpontaneousNode(true)">
+                        🎲 Generate Random Node
+                    </button>
+                </div>
+            </div>
+            <div id="generatorStatus" class="text-xs italic mt-2 hidden" style="color: var(--gold-bright);"></div>
+        </div>
+
+        <!-- Filter & Expansion Bar -->
+        <div class="flex flex-col md:flex-row justify-between items-center gap-3 mb-4 bg-stone-950/70 p-3 rounded-lg border border-stone-800">
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <input type="text" id="search" class="input-dark text-sm w-full md:w-80" placeholder="Filter nodes, doctrines, or options..." onkeyup="filterLedger()">
+                <span id="nodeCountBadge" class="text-xs font-mono px-2.5 py-1.5 rounded bg-stone-900 border border-amber-700/50 text-amber-400 whitespace-nowrap">
+                    0 Nodes Active
+                </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button class="btn add-btn text-xs" onclick="load200NodeExpansion()">
+                    🚀 Load 200-Node Placeholder Pack (BigInt Stress Test)
+                </button>
+                <button class="btn text-xs" onclick="openCustomModal('addEra')">
+                    + New Era Section
+                </button>
+            </div>
+        </div>
+
+        <!-- Ledger Container -->
+        <div id="ledgerBody"></div>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- TAB 2: FIVE-RING CATHOLIC SANDBOX & FIRST-SPOT STUDY RECORD -->
+<!-- ===================================================================== -->
+<div id="view-sandbox" class="main-view">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <div id="sandboxPerimeterCard" class="dark-card boundary-ring-safe">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2"><span class="ts-badge">Five-ring relation study tool</span><span id="sandboxPerimeterBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-emerald-900 text-emerald-100">STUDY SPACE • REVIEW REQUIRED</span></div>
+          <h2 class="text-xl font-bold mt-2" style="color:var(--gold)">🎡 Catholic Sandbox &amp; 5-Ring Grain-of-Salt Relation Spinner</h2>
+          <p class="text-xs text-stone-300 mt-1 leading-relaxed"><strong>In necessariis unitas, in dubiis libertas, in omnibus caritas.</strong> Explore scriptural and patristic sources, chronology anchors, legitimate theological debates, personal study notes, and research questions. A spin is a discovery aid—not a theological verdict. Distinguish defined teaching, permissible opinion, historical hypothesis, and unresolved questions.</p>
+        </div>
+        <div class="flex flex-wrap gap-2"><button class="btn btn-gold text-sm" onclick="spinSandboxWheels()">🎰 Spin all five rings</button><button class="btn btn-crimson text-xs" onclick="promoteSpinToFirstSpot()">⭐ Pin study synthesis</button></div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4" id="sandboxReels">
+      <div class="spinner-reel" id="reel-0"><div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Ring 1 • Scripture &amp; Fathers</div><div id="reel0Title" class="font-bold text-sm text-stone-100 mt-3"></div><p id="reel0Detail" class="text-xs text-stone-300 mt-2"></p><div id="reel0Meta" class="mt-3 pt-2 border-t border-stone-800 text-[10px] text-stone-400"></div><button class="btn text-xs mt-3" onclick="spinSingleReel(0)">↻ Spin ring</button></div>
+      <div class="spinner-reel" id="reel-1"><div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Ring 2 • BM Timeline</div><div id="reel1Title" class="font-bold text-sm text-stone-100 mt-3"></div><p id="reel1Detail" class="text-xs text-stone-300 mt-2"></p><div id="reel1Meta" class="mt-3 pt-2 border-t border-stone-800 text-[10px] text-stone-400"></div><button class="btn text-xs mt-3" onclick="spinSingleReel(1)">↻ Spin ring</button></div>
+      <div class="spinner-reel" id="reel-2"><div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Ring 3 • Grain of Salt</div><div id="reel2Title" class="font-bold text-sm text-emerald-300 mt-3"></div><p id="reel2Detail" class="text-xs text-stone-300 mt-2"></p><div id="reel2Meta" class="mt-3 pt-2 border-t border-stone-800 text-[10px] text-stone-400"></div><button class="btn text-xs mt-3" onclick="spinSingleReel(2)">↻ Spin ring</button></div>
+      <div class="spinner-reel" id="reel-3"><div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Ring 4 • Personal Study &amp; LLM Notes</div><div id="reel3Title" class="font-bold text-sm text-stone-100 mt-3"></div><p id="reel3Detail" class="text-xs text-stone-300 mt-2"></p><div id="reel3Meta" class="mt-3 pt-2 border-t border-stone-800 text-[10px] text-stone-400"></div><button class="btn text-xs mt-3" onclick="spinSingleReel(3)">↻ Spin ring</button></div>
+      <div class="spinner-reel" id="reel-4"><div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Ring 5 • First-Spot Question</div><div id="reel4Title" class="font-bold text-sm text-amber-300 mt-3"></div><p id="reel4Detail" class="text-xs text-stone-300 mt-2"></p><div id="reel4Meta" class="mt-3 pt-2 border-t border-stone-800 text-[10px] text-stone-400"></div><button class="btn text-xs mt-3" onclick="spinSingleReel(4)">↻ Spin ring</button></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 dark-card space-y-3"><h3 class="text-base font-bold" style="color:var(--gold)">📝 Feed study notes, books &amp; GPT insights</h3><p class="text-xs text-stone-300">Add a note to your personal research pool. The classification is your provisional filing choice, not an automatic doctrinal assessment.</p><input id="studyNoteTitle" class="input-dark text-xs w-full" placeholder="Study topic / article title"><textarea id="studyNoteBody" rows="4" class="input-dark text-xs w-full" placeholder="Paste your notes, quotation, source reference, or question..."></textarea><select id="studyNoteClassification" class="input-dark text-xs w-full"><option value="OPEN_QUESTION">Open question / grain of salt</option><option value="SOURCE_LEAD">Source lead — verify</option><option value="DOCTRINAL_REFERENCE">Doctrinal reference — verify exact source</option><option value="HYPOTHESIS">Historical / scholarly hypothesis</option></select><button class="btn btn-gold text-xs" onclick="addStudyNoteToSpinner()">+ Add to Ring 4</button></div>
+      <div class="lg:col-span-7 dark-card"><div class="flex justify-between items-center gap-2"><h3 class="text-base font-bold" style="color:var(--gold)">🏛️ First-Spot Scholarly Study Records</h3><span id="pinnedCountBadge" class="text-xs font-mono text-amber-400">0 pinned</span></div><p class="text-xs text-stone-300 my-2">Pinned combinations preserve what you explored. They remain study records until each claim and source is independently reviewed.</p><div id="firstSpotBoard" class="space-y-2 max-h-80 overflow-y-auto pr-1 text-xs"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- TAB 3: BOUNDARY & CORRUPTION AUDIT — RESEARCH GUARDRAILS -->
+<!-- ===================================================================== -->
+<div id="view-corruptions" class="main-view"><div class="max-w-7xl mx-auto space-y-6">
+  <div class="dark-card boundary-ring-review"><span class="ts-badge">Evidence &amp; category audit</span><h2 class="text-xl font-bold mt-2" style="color:var(--gold)">🛡️ Master Boundary &amp; Corruption Audit</h2><p class="text-xs text-stone-300 mt-2">This panel audits claims and the application's handling of them. It does not classify a person as a heretic, schismatic, sinner, or outside the Church. Only competent ecclesiastical authority can make judgments that belong to the Church; software cannot determine culpability, intention, or sacramental validity from a score.</p></div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4"><div class="dark-card"><div class="label-small">Audit records</div><div id="auditCount" class="text-2xl font-bold text-amber-400">0</div><p class="text-xs text-stone-400">Research guardrails available for review</p></div><div class="dark-card"><div class="label-small">Active review flags</div><div id="auditActiveCount" class="text-2xl font-bold text-amber-400">0</div><p class="text-xs text-stone-400">Flags indicate follow-up, not condemnation</p></div><div class="dark-card"><div class="label-small">System rule</div><div class="text-sm font-bold text-emerald-300 mt-1">No AI-generated ecclesiastical verdicts</div><p class="text-xs text-stone-400">No person-level spiritual status scoring</p></div></div>
+  <div id="boundaryAuditList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+</div></div>
+
+<!-- ===================================================================== -->
+<!-- TAB 2: TWO-SCORE SYNTHESIS & SACRAMENTAL READINESS ENGINE             -->
+<!-- ===================================================================== -->
+<div id="view-synthesis" class="main-view">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+        <!-- Top Banner: Combined Synthesis Unique I.D. -->
+        <div class="dark-card" style="border-left: 5px solid var(--gold); background: linear-gradient(90deg, #241010 0%, #1b1815 100%);">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
+                <div class="lg:col-span-2">
+                    <div class="label-small">Study & Reflection Ledger Fingerprint</div>
+                    <div id="synthesisUniqueID" class="mono-id text-lg md:text-2xl font-bold mt-1">
+                        SYN-0000-0000-INIT
+                    </div>
+                    <p class="text-xs text-stone-300 mt-1">
+                        Combines local study selections and self-reported reflections into a reproducible ledger identifier. It is not a cryptographic proof and cannot determine doctrine, ecclesial communion, culpability, or anyone’s state of grace.
+                    </p>
+                </div>
+                <div class="bg-black/60 p-3 rounded-lg border border-amber-600/40 text-center">
+                    <div class="label-small">Study Progress Indicator</div>
+                    <div id="christianContinuityStatus" class="text-base font-bold mt-1" style="color: var(--gold);">
+                        STUDY RECORD NOT YET REVIEWED
+                    </div>
+                    <div id="continuitySubtext" class="text-xs text-stone-400 mt-0.5">
+                        Educational tracking only — not a spiritual or ecclesiastical verdict
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Two Scores Comparison Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- SCORE 1: Knowledge & Orthodoxy -->
+            <div class="dark-card">
+                <div class="flex justify-between items-start border-b border-stone-800 pb-3 mb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-500">Score 1 • Position Selection Tracker</span>
+                        <h3 class="text-lg font-bold text-stone-100">Baseline-Option Selection Ratio</h3>
+                    </div>
+                    <div class="text-right">
+                        <div id="score1Display" class="text-2xl font-bold" style="color: var(--gold);">0%</div>
+                        <div id="score1Fraction" class="text-xs text-stone-400">0 reviewed / 0 total</div>
+                    </div>
+                </div>
+                <div class="w-full bg-stone-900 rounded-full h-3 mb-3 border border-stone-700 overflow-hidden">
+                    <div id="score1Bar" class="h-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, var(--crimson), var(--gold));"></div>
+                </div>
+                <p class="text-xs text-stone-300 leading-relaxed mb-3">
+                    Only nodes where you explicitly select an option are counted in this activity indicator. Option <code>[0]</code> is the application's proposed baseline, not a finding of truth; the proposition and its sources still require independent review.
+                </p>
+                <div id="orthodoxyAuditList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+
+            <!-- SCORE 2: Docility & Will to Truth -->
+            <div class="dark-card">
+                <div class="flex justify-between items-start border-b border-stone-800 pb-3 mb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-500">Score 2 • Personal Reflection</span>
+                        <h3 class="text-lg font-bold text-stone-100">Self-Reported Virtue &amp; Study Habits</h3>
+                    </div>
+                    <div class="text-right">
+                        <div id="score2Display" class="text-2xl font-bold" style="color: var(--gold);">0%</div>
+                        <div id="score2Raw" class="text-xs text-stone-400">0 / 60 Virtue Pts</div>
+                    </div>
+                </div>
+                <div class="w-full bg-stone-900 rounded-full h-3 mb-4 border border-stone-700 overflow-hidden">
+                    <div id="score2Bar" class="h-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #2e6b3e, var(--gold));"></div>
+                </div>
+
+                <!-- Interactive Virtue & Docility Sliders -->
+                <div id="virtueMatrixContainer" class="space-y-3 text-xs"></div>
+            </div>
+        </div>
+
+        <!-- Three Sacramental Pillars Verification -->
+        <div class="dark-card">
+            <h3 class="text-lg font-bold mb-1" style="color: var(--gold);">
+                ⛪ Three Sacramental Research Records
+            </h3>
+            <p class="text-xs text-stone-300 mb-4">
+                Record the state of your research into Baptism, Holy Orders, and Eucharist. The application cannot establish sacramental validity from a score or a selected ledger option. Record only the status of your research, not a final ecclesiastical determination:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="sacramentalPillarsGrid">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- Anti-Heresy, Anti-Schism & Mortal Sin Avoidance Prescriptions -->
+        <div class="dark-card" style="border-left-color: var(--crimson);">
+            <h3 class="text-lg font-bold mb-1" style="color: var(--gold);">
+                🛡️ Optional Study, Prayer &amp; Virtue Practices
+            </h3>
+            <p class="text-xs text-stone-300 mb-3">
+                Optional prompts based on your self-reflection entries. These are not diagnoses of sin, culpability, sanctifying grace, or ecclesial status:
+            </p>
+            <div id="virtuePrescriptionsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- TAB 3: BM CHRONOLOGY TIMELINE                                         -->
+<!-- ===================================================================== -->
+<div id="view-timeline" class="main-view">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl font-bold" style="color: var(--gold);">Historical Chronology Anchors (BM Distance from 2026)</h2>
+            <p class="text-xs text-stone-300 mt-1">
+                Formula for BC: <code class="text-amber-400">BM = 2026 + |BC_Year| - 1</code> &nbsp;|&nbsp; Formula for AD: <code class="text-amber-400">BM = 2026 - AD_Year</code>
+            </p>
+        </div>
+
+        <!-- Filter & Add Anchor Bar -->
+        <div class="dark-card mb-6 flex flex-col lg:flex-row justify-between items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-amber-400">Filter Era:</span>
+                <button class="btn active text-xs bm-filter-btn" onclick="filterBM('ALL', this)">All Anchors</button>
+                <button class="btn text-xs bm-filter-btn" onclick="filterBM('Primeval', this)">Primeval &amp; Creation</button>
+                <button class="btn text-xs bm-filter-btn" onclick="filterBM('Patriarchal', this)">Patriarchal &amp; Exodus</button>
+                <button class="btn text-xs bm-filter-btn" onclick="filterBM('Apostolic', this)">Incarnation &amp; Councils</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="bmNewName" class="input-dark text-xs w-44" placeholder="Event / Scholar Name">
+                <input type="number" id="bmNewYear" class="input-dark text-xs w-28" placeholder="Year (e.g. 325)">
+                <select id="bmNewEraType" class="input-dark text-xs">
+                    <option value="BC">BC</option>
+                    <option value="AD">AD</option>
+                </select>
+                <select id="bmNewCategory" class="input-dark text-xs">
+                    <option value="Primeval">Primeval</option>
+                    <option value="Patriarchal">Patriarchal</option>
+                    <option value="Apostolic" selected>Apostolic / Council</option>
+                </select>
+                <input type="text" id="bmNewSource" class="input-dark text-xs w-64" placeholder="Source reference (optional)">
+                <button class="btn btn-gold text-xs" onclick="addBMAnchor()">+ Add Anchor</button>
+            </div>
+        </div>
+
+        <div id="mindmap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- TAB 4: LITURGICAL STORYBOOK & LIVE PATRISTIC / WIKIPEDIA API          -->
+<!-- ===================================================================== -->
+<div id="view-storybook" class="main-view">
+    <div class="parchment-panel max-w-4xl mx-auto p-6 md:p-8">
+        <div class="bg-[#e8d7b0] p-4 rounded-lg border border-[#b5943b] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-sans mb-6">
+            <label class="flex flex-col font-bold text-stone-800">
+                Reading Level:
+                <select id="readLevel" onchange="updateStoryRiteAndTone()" class="mt-1 p-1.5 rounded border border-stone-400 bg-white text-stone-900">
+                    <option value="K-12">Catechetical (Youth)</option>
+                    <option value="College">Seminary / Collegiate</option>
+                    <option value="Expert" selected>Expert / Patristic</option>
+                </select>
+            </label>
+            <label class="flex flex-col font-bold text-stone-800">
+                Liturgical Rite:
+                <select id="relTone" onchange="updateStoryRiteAndTone()" class="mt-1 p-1.5 rounded border border-stone-400 bg-white text-stone-900">
+                    <option value="Roman" selected>Latin / Roman Rite</option>
+                    <option value="Byzantine">Byzantine Rite (Chrysostom)</option>
+                    <option value="Maronite">Maronite / Syriac Rite</option>
+                </select>
+            </label>
+            <label class="flex flex-col font-bold text-stone-800">
+                Scripture Passage:
+                <select id="biblePassage" onchange="fetchLiveVerse()" class="mt-1 p-1.5 rounded border border-stone-400 bg-white text-stone-900">
+                    <option value="JHN/20" selected>John 20 (Resurrection Morning)</option>
+                    <option value="JHN/6">John 6 (Bread of Life Discourse)</option>
+                    <option value="MAT/16">Matthew 16 (Keys of the Kingdom)</option>
+                    <option value="LUK/22">Luke 22 (Institution of Eucharist)</option>
+                </select>
+            </label>
+            <label class="flex flex-col font-bold text-stone-800">
+                Translation Source:
+                <select id="bibleVersion" onchange="fetchLiveVerse()" class="mt-1 p-1.5 rounded border border-stone-400 bg-white text-stone-900">
+                    <option value="WEB" selected>World English Bible (API)</option>
+                    <option value="KJV">King James / Traditional (API)</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="space-y-4 leading-relaxed text-base md:text-lg">
+            <div class="text-center border-b-2 border-[#c8a951] pb-4">
+                <h1 id="storyHeading" class="text-2xl md:text-3xl font-bold" style="color: var(--crimson);">
+                    The Resurrection Morning &amp; Apostolic Witness
+                </h1>
+                <h3 id="storySubheading" class="italic text-stone-700 text-sm md:text-base mt-1">
+                    Roman Rite Paschal Office • Click any highlighted figure below to inspect Patristic &amp; Wikipedia Records
+                </h3>
+            </div>
+
+            <!-- Live Bible API Box -->
+            <div id="apiVerseContainer" class="bg-[#fff9eb] border-l-4 border-[#800000] p-4 rounded-r shadow-sm text-sm md:text-base italic text-stone-900">
+                Loading live sacred text from HelloAO Free Bible API...
+            </div>
+
+            <!-- Interactive Narrative with Clickable Figures -->
+            <div id="storyNarrative" class="space-y-4 text-stone-900">
+                <p>
+                    Early on the first day of the week, while the shadow of Golgotha still lingered over Jerusalem,
+                    <span class="character" data-query="Mary Magdalene" data-patristic="Apostola Apostolorum (Apostle to the Apostles). St. Gregory the Great notes in Homily 25 that she who first announced death in Eden became the first herald of the Resurrection." onclick="openGPT(this)">Mary Magdalene</span>
+                    came to the sepulchre and saw the stone rolled away. Running immediately to the nascent hierarchy of the Church, she reported the empty tomb to
+                    <span class="character" data-query="Saint Peter" data-patristic="Prince of the Apostles and first Bishop of Rome. St. John Chrysostom observes that although John arrived first at the tomb, he deferred entry to Peter out of reverence for Petrine primacy." onclick="openGPT(this)">Simon Peter</span>
+                    and to
+                    <span class="character" data-query="John the Apostle" data-patristic="The Beloved Disciple and Eagle of Theology. St. Augustine emphasizes that John saw the linen cloths lying flat—proof the Body had passed through them glorified rather than being stolen." onclick="openGPT(this)">John the Beloved Disciple</span>.
+                </p>
+                <p>
+                    Later that evening, behind locked doors for fear of persecution, the Risen Lord stood in their midst, breathed upon them, and instituted the Sacrament of Penance, granting the apostolic priesthood authority to forgive or retain sins. Yet
+                    <span class="character" data-query="Thomas the Apostle" data-patristic="Didymus. St. Gregory the Great famously remarked that the disbelief of Thomas benefited our faith more than the belief of the other disciples, culminating in his supreme Christological confession: 'My Lord and my God!'" onclick="openGPT(this)">Thomas the Apostle</span>
+                    was absent until the octave day, when touching the sacred wounds sealed the apostolic witness later defended by
+                    <span class="character" data-query="Ignatius of Antioch" data-patristic="Disciple of St. John and Martyr (c. 107 AD). In his Epistle to the Smyrnaeans, Ignatius warned against Docetists who denied Christ's flesh and abstained from the Eucharist because they refused to confess it is the flesh of our Savior Jesus Christ." onclick="openGPT(this)">St. Ignatius of Antioch</span>
+                    and systematized by
+                    <span class="character" data-query="Thomas Aquinas" data-patristic="Doctor Angelicus (1225–1274). In the Summa Theologiae (III, q. 75), Aquinas articulated the metaphysical precision of Transubstantiation and the sacramental character of Holy Orders." onclick="openGPT(this)">St. Thomas Aquinas</span>.
+                </p>
+            </div>
+
+            <!-- Rite-Specific Liturgical Footnote -->
+            <div id="riteCommentaryBox" class="bg-[#efe2c4] border border-[#c8a951] p-3 rounded text-xs md:text-sm text-stone-800">
+                <strong>Roman Rite Liturgical Note:</strong> During the Easter Octave, the Sequence <em>Victimae Paschali Laudes</em> directly interrogates Mary Magdalene ("Dic nobis Maria, quid vidisti in via?") as a forensic witness to the Resurrection.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- STICKY FOOTER: UNIVERSAL FORENSIC ADDRESS & ACTIVE ANCHOR             -->
+<!-- ===================================================================== -->
+<footer>
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div class="md:col-span-7">
+            <div class="flex items-center gap-2">
+                <span class="label-small">Local Ledger Fingerprint (Base-<span id="footerBaseDisplay">2</span> BigInt)</span>
+                <button onclick="copyMasterID()" class="text-[10px] px-2 py-0.5 rounded bg-stone-800 text-amber-400 border border-amber-700/50 hover:bg-amber-600 hover:text-black transition">
+                    Copy ID
+                </button>
+            </div>
+            <div id="masterID" class="mono-id text-sm md:text-base font-bold mt-0.5 truncate" title="Full local BigInt ledger fingerprint">
+                1
+            </div>
+        </div>
+        <div class="md:col-span-5 md:border-l md:border-stone-800 md:pl-4 flex flex-col sm:flex-row md:flex-col justify-between">
+            <div>
+                <div class="label-small">Fullness of Truth Synthesis I.D. &amp; Active Node</div>
+                <div class="flex items-center gap-2 mt-0.5">
+                    <span id="footerSynthesisMini" class="mono-id text-xs font-bold text-emerald-400">SYN-0000</span>
+                    <span class="text-stone-600">|</span>
+                    <span id="anchor" class="text-xs font-bold truncate" style="color: var(--gold);">Tracking Active Node</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ===================================================================== -->
+<!-- MODAL 1: 6-FILTER DIAGNOSTIC INSPECTOR FOR EVERY NODE                 -->
+<!-- ===================================================================== -->
+<div class="modal-overlay" id="diagnosticModal" onclick="closeModal('diagnosticModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeModal('diagnosticModal')">&times;</span>
+        <div class="border-b-2 border-[#b5943b] pb-3 mb-4">
+            <span class="text-xs font-sans font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#800000] text-[#f4e4bc]">
+                6-Filter Forensic Deposit of Faith Matrix
+            </span>
+            <h2 id="diagModalTitle" class="text-xl md:text-2xl font-bold mt-2" style="color: var(--crimson);">Node Title</h2>
+            <p id="diagModalSelection" class="text-xs font-sans font-bold text-stone-700 mt-1">Current Selected Position: Option 0</p>
+        </div>
+
+        <div id="diagFiltersContent" class="space-y-3 text-sm">
+            <!-- 6 filters injected dynamically -->
+        </div>
+
+        <section class="mt-5 p-4 rounded-lg border-2 border-[#b5943b] bg-[#f7edda] text-stone-900 font-sans" aria-labelledby="evidenceRecordHeading">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                <h3 id="evidenceRecordHeading" class="font-bold text-sm" style="color: var(--crimson);">📚 Evidence, Authority &amp; Provenance Record</h3>
+                <span id="evidenceReviewBadge" class="text-[10px] font-bold px-2 py-1 rounded bg-stone-200 text-stone-800">UNREVIEWED IMPORT</span>
+            </div>
+            <p class="text-xs mb-3">Keep the kind of claim separate from the evidence supporting it. Existing Gemini text is imported as unverified until a person checks the cited sources. “Unknown” does not mean false.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <label class="font-bold">Epistemic status
+                    <select id="evidenceStatus" class="input-dark w-full mt-1 text-stone-100">
+                        <option value="UNKNOWN">Unknown / not yet classified</option>
+                        <option value="DEFINED">Defined doctrine</option>
+                        <option value="AUTHORITATIVELY_TAUGHT">Authoritatively taught</option>
+                        <option value="THEOLOGICALLY_CERTAIN">Theologically certain</option>
+                        <option value="COMMON_OPINION">Common theological opinion</option>
+                        <option value="PROBABLE">Probable</option>
+                        <option value="DISPUTED">Disputed</option>
+                        <option value="SPECULATIVE">Speculative</option>
+                        <option value="UNSUPPORTED">Unsupported by cited evidence</option>
+                        <option value="REFUTED">Refuted</option>
+                    </select>
+                </label>
+                <label class="font-bold">Primary evidence class
+                    <select id="evidenceClass" class="input-dark w-full mt-1 text-stone-100">
+                        <option value="UNKNOWN">Unknown / not yet classified</option>
+                        <option value="PRIMARY_SOURCE">Primary source</option>
+                        <option value="MAGISTERIAL_SOURCE">Magisterial source</option>
+                        <option value="PATRISTIC_SOURCE">Patristic source</option>
+                        <option value="MANUSCRIPT">Manuscript / textual witness</option>
+                        <option value="ARCHAEOLOGICAL">Archaeological evidence</option>
+                        <option value="SECONDARY_SOURCE">Secondary scholarship</option>
+                        <option value="INFERENCE">Inference / argument</option>
+                        <option value="CONJECTURE">Conjecture</option>
+                    </select>
+                </label>
+                <label class="font-bold md:col-span-2">Sources and precise references (one per line)
+                    <textarea id="evidenceSources" rows="3" class="input-dark w-full mt-1 text-stone-100" placeholder="Author / document / edition / chapter, section, page, URL or stable identifier"></textarea>
+                </label>
+                <label class="font-bold">Supporting evidence / claims
+                    <textarea id="evidenceSupports" rows="2" class="input-dark w-full mt-1 text-stone-100" placeholder="What does the source actually establish?"></textarea>
+                </label>
+                <label class="font-bold">Counterevidence / alternative explanations
+                    <textarea id="evidenceOpposes" rows="2" class="input-dark w-full mt-1 text-stone-100" placeholder="Relevant objections, contrary witnesses, or alternatives"></textarea>
+                </label>
+                <label class="font-bold md:col-span-2">Limitations, assumptions &amp; unresolved questions
+                    <textarea id="evidenceLimitations" rows="2" class="input-dark w-full mt-1 text-stone-100" placeholder="What cannot yet be concluded? What assumptions are being made?"></textarea>
+                </label>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+                <span id="evidenceRevisionInfo" class="text-[10px] text-stone-600">No human review recorded.</span>
+                <button type="button" class="btn btn-crimson" onclick="saveEvidenceRecord()">Save Evidence Record</button>
+            </div>
+        </section>
+
+        <div class="mt-5 pt-3 border-t border-[#c8a951] flex justify-between items-center text-xs font-sans">
+            <span class="text-stone-700 italic">Verified against Sacred Scripture, Sacred Tradition &amp; Magisterium</span>
+            <button class="btn btn-crimson" onclick="closeModal('diagnosticModal')">Close Matrix</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 2: WIKIPEDIA & PATRISTIC CHARACTER INSPECTOR                    -->
+<!-- ===================================================================== -->
+<div class="modal-overlay" id="gptModal" onclick="closeModal('gptModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeModal('gptModal')">&times;</span>
+        <div id="gptContent"></div>
+    </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 3: CUSTOM INPUT DIALOG (REPLACES PROMPT/CONFIRM)                -->
+<!-- ===================================================================== -->
+<div class="modal-overlay" id="customInputModal" onclick="closeModal('customInputModal')">
+    <div class="modal-box max-w-md" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeModal('customInputModal')">&times;</span>
+        <h3 id="customModalTitle" class="text-lg font-bold mb-2" style="color: var(--crimson);">Add Entry</h3>
+        <p id="customModalDesc" class="text-xs text-stone-700 mb-3"></p>
+        <div id="customModalBody" class="space-y-3"></div>
+        <div class="mt-4 flex justify-end gap-2">
+            <button class="btn" onclick="closeModal('customInputModal')">Cancel</button>
+            <button id="customModalConfirmBtn" class="btn btn-crimson">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toastBanner"></div>
+
+<script>
+    /* =========================================================================
+       1. INITIAL DATA STRUCTURES & 6-FILTER DIAGNOSTIC DEFINITIONS
+       ========================================================================= */
+    const DEFAULT_LEDGER_ERAS = [
+        {
+            era: "I. Primeval & Patriarchal Era",
+            nodes: [
+                {
+                    title: "Adam’s Deep Sleep & Eve's Formation",
+                    options: ["Supernatural Ecstasy & Typology of the Church", "Purely Biological Anesthesia", "Mythological Allegory Only"],
+                    diagnostics: {
+                        f1: "Forms our faith in the sacramental origin of the Church: just as Eve was formed from the side of sleeping Adam, the Church is born from the pierced side of Christ sleeping on the Cross (Water & Blood).",
+                        f2: "Verified in Genesis 2:21–24 and St. Paul's typological exegesis in Ephesians 5:31–32 ('This is a great mystery, and I mean in reference to Christ and the Church').",
+                        f3: "Catechism of the Catholic Church (CCC 766) teaches that the Church is born primarily of Christ's total self-giving for our salvation, anticipated in the institution of the Eucharist and fulfilled on the Cross.",
+                        f4: "St. Augustine (De Genesi ad Litteram) and St. John Chrysostom emphasize both the historical reality of our first parents and the prophetic ecstasy (tardemah) revealed to Adam.",
+                        f5: "Judaism views Adam's tardemah as a prophetic vision of human destiny; Islam affirms Adam's creation as first prophet but lacks the sacramental Christ-Church typology.",
+                        f6: "Secular anthropology interprets Genesis 2 through ancient Near Eastern etiology regarding human pair-bonding and social solidarity."
+                    }
+                },
+                {
+                    title: "The Serpent & The Protoevangelium (Gen 3:15)",
+                    options: ["Fallen Angel & Marian-Christological Victory", "Ordinary Speaking Beast", "Psychological Jungian Archetype"],
+                    diagnostics: {
+                        f1: "Anchors hope in Divine Providence: immediately after the Fall, God promises a Redeemer and a Woman whose enmity with the serpent crushes evil.",
+                        f2: "Verified in Genesis 3:15, Wisdom 2:24 ('by the envy of the devil death entered the world'), and Revelation 12:1–9.",
+                        f3: "Pius IX in Ineffabilis Deus (1854) cites Genesis 3:15 as the foundational scriptural witness to the Immaculate Conception and Christ's total victory over Satan.",
+                        f4: "St. Irenaeus (Against Heresies, Book V) develops the 'Recapitulation' theory: Mary's obedience unties the knot of Eve's disobedience.",
+                        f5: "Protestant exegesis affirms Genesis 3:15 as the first Gospel promise of Christ, though often minimizing the Marian dimension; Judaism interprets the seed collectively as Israel's moral struggle.",
+                        f6: "Comparative mythology compares Near Eastern chaos-serpent motifs while missing the unique moral monotheism and historical fall of humanity."
+                    }
+                },
+                {
+                    title: "Melchizedek's Offering of Bread & Wine",
+                    options: ["Prefigurement of the Eucharistic Priesthood", "Simple Diplomatic Hospitality Meal", "Non-Sacrificial Covenant Token"],
+                    diagnostics: {
+                        f1: "Deepens reverence for the ministerial priesthood as an eternal order 'according to the order of Melchizedek' (Psalm 110:4), surpassing Levitical animal sacrifices.",
+                        f2: "Verified in Genesis 14:18–20, Psalm 110:4, and Hebrews 7:1–17.",
+                        f3: "The Council of Trent (Session XXII, Ch. 1) defines that Christ, at the Last Supper, declared Himself a priest forever according to the order of Melchizedek by offering His Body and Blood under bread and wine.",
+                        f4: "St. Cyprian of Carthage (Epistle 63) writes that Melchizedek prefigured the exact matter of the Christian Eucharist—bread and wine mixed with water.",
+                        f5: "Rabbinic tradition identifies Melchizedek with Shem; Reformed traditions view Melchizedek solely as a type of Christ's heavenly intercession without an earthly sacrificial priesthood.",
+                        f6: "Archaeological studies of Middle Bronze Age Salem (Jerusalem) confirm royal-priestly city-state structures consistent with Genesis 14."
+                    }
+                }
+            ]
+        },
+        {
+            era: "II. Mosaic & Kingdom Eras",
+            nodes: [
+                {
+                    title: "The Burning Bush & The Divine Name (YHWH)",
+                    options: ["Luminous Shekinah & Uncreated Being (I AM)", "Natural Volcanic / Botanical Phenomenon", "Subjective Mystical Hallucination"],
+                    diagnostics: {
+                        f1: "Establishes pure metaphysical monotheism: God is Ipsum Esse Subsistens (Subsistent Being Itself), transcending all created matter while deifying without destroying it.",
+                        f2: "Verified in Exodus 3:1–14 and Christ's explicit identification in John 8:58 ('Before Abraham was, I AM').",
+                        f3: "CCC 206–213 affirms that by revealing His mysterious name YHWH, God reveals His faithfulness from everlasting to everlasting.",
+                        f4: "St. Gregory of Nyssa (Life of Moses) sees the unconsumed bush as a type of the Virgin Mary bearing the fire of the Divinity without being consumed.",
+                        f5: "Judaism reveres the Tetragrammaton as the ineffable covenant Name; Arians historically resisted linking Exodus 3:14 to Jesus's claim in John 8:58.",
+                        f6: "Secular historians examine Midianite volcanic activity or desert acacia luminescence, failing to account for the philosophical leap to 'Being Itself'."
+                    }
+                },
+                {
+                    title: "The Passover Lamb & Unbroken Bones",
+                    options: ["Sacramental Type of Christ's Crucifixion", "National Liberation Commemoration Only", "Post-Exilic Priestly Redaction"],
+                    diagnostics: {
+                        f1: "Unites the Old and New Covenants: salvation requires not merely the death of the lamb, but eating its flesh in a sacred meal.",
+                        f2: "Verified in Exodus 12:1–46, 1 Corinthians 5:7 ('Christ, our Paschal Lamb, has been sacrificed'), and John 19:36.",
+                        f3: "CCC 1339–1340 teaches that Jesus gave the Jewish Passover its definitive meaning by celebrating the Last Supper as the New Passover.",
+                        f4: "St. Melito of Sardis (Peri Pascha, 2nd century) demonstrates line-by-line how the ancient Passover was the rough sketch and Christ the finished masterpiece.",
+                        f5: "Judaism celebrates Pesach as perpetual remembrance of the Exodus; memorialist Christians view Communion symbolically rather than as participation in the true Paschal Victim.",
+                        f6: "Secular scholars trace pastoral spring festivals in the ancient Levant while acknowledging the enduring historical memory of the Exodus."
+                    }
+                }
+            ]
+        },
+        {
+            era: "III. Apostolic & Patristic Councils",
+            nodes: [
+                {
+                    title: "Petrine Primacy & Keys of the Kingdom (Matt 16:18)",
+                    options: ["Perpetual Apostolic Succession in the Bishop of Rome", "Personal Honor for Peter Alone", "Equal Collegiate Authority Without Primacy"],
+                    diagnostics: {
+                        f1: "Provides visible unity and an infallible anchor against doctrinal fragmentation, ensuring the gates of hell cannot prevail against the Church.",
+                        f2: "Verified in Matthew 16:18–19, Luke 22:32 ('strengthen your brethren'), John 21:15–17, and Isaiah 22:22 (the Davidic royal steward keys).",
+                        f3: "Vatican I (Pastor Aeternus, 1870) and Vatican II (Lumen Gentium 22) define the perpetual primacy of jurisdiction and infallibility of the Roman Pontiff.",
+                        f4: "St. Irenaeus (Against Heresies 3.3.2) declares that every church must agree with the Church of Rome on account of its preeminent authority.",
+                        f5: "Eastern Orthodoxy grants Rome a 'primacy of honor' (primus inter pares) but rejects universal jurisdiction; Protestants reject papal succession.",
+                        f6: "Secular historians recognize the Roman papacy as the longest-standing continuous institutional office in Western civilization."
+                    }
+                },
+                {
+                    title: "Council of Nicaea (325 AD) & Homoousios",
+                    options: ["Consubstantial Divinity of the Son with the Father", "Arian Subordinationism (Similar Substance)", "Modalist Sabellianism"],
+                    diagnostics: {
+                        f1: "Secures our salvation: only if Jesus Christ is truly and fully God ('God from God, Light from Light') can He bridge the infinite chasm between fallen humanity and the Father.",
+                        f2: "Verified in John 1:1–14, Colossians 2:9 ('in Him the whole fullness of deity dwells bodily'), and the Nicene Creed.",
+                        f3: "The First Ecumenical Council of Nicaea (325) and Constantinople (381) infallibly defined the Nicene-Constantinopolitan Creed professed every Sunday.",
+                        f4: "St. Athanasius of Alexandria suffered five exiles defending the single Greek iota distinguishing homoousios (same substance) from homoiousios (similar substance).",
+                        f5: "Mainstream Christianity (Catholic, Orthodox, classical Protestant) upholds Nicaea; Jehovah's Witnesses and Unitarians revive ancient Arianism.",
+                        f6: "Secular historians analyze Constantine's imperial interest in ecclesiastical unity, yet admit Athanasius defied imperial pressure to preserve orthodoxy."
+                    }
+                }
+            ]
+        },
+        {
+            era: "IV. Sacramental & Liturgical Continuity",
+            nodes: [
+                {
+                    title: "Valid Trinitarian Water Baptism & Regeneration",
+                    options: ["Sacramental Rebirth & Remission of Original Sin", "External Ordinance / Public Symbol Only", "Self-Baptism or Non-Trinitarian Formula"],
+                    diagnostics: {
+                        f1: "Transfers the soul from the state of fallen Adam into adoptive divine sonship, infusing sanctifying grace and the theological virtues.",
+                        f2: "Verified in John 3:5 ('born of water and the Spirit'), Matthew 28:19, Acts 2:38, and Titus 3:5.",
+                        f3: "Council of Trent (Session VII) defines that baptism with natural water in the Name of the Father, and of the Son, and of the Holy Spirit is necessary for salvation.",
+                        f4: "Tertullian (On Baptism) and St. Cyril of Jerusalem (Mystagogical Catecheses) detail the cleansing power of consecrated water and the indelible character stamped on the soul.",
+                        f5: "Catholic, Orthodox, and most mainline Protestants recognize valid Trinitarian water baptism; Baptist/Anabaptist groups deny baptismal regeneration and infant baptism.",
+                        f6: "Archaeology of 1st–3rd century baptisteries (e.g., Dura-Europos) confirms immediate initiation of households in early Christianity."
+                    }
+                },
+                {
+                    title: "Apostolic Succession & Valid Ministerial Priesthood",
+                    options: ["Unbroken Episcopal Laying on of Hands from Apostles", "Priesthood of All Believers Only (No Orders)", "Congregational Election Without Episcopal Lineage"],
+                    diagnostics: {
+                        f1: "Guarantees that the sacraments are not human inventions, but actions of Christ Himself acting through consecrated ministers ('in persona Christi Capitis').",
+                        f2: "Verified in 1 Timothy 4:14, 2 Timothy 1:6 ('rekindle the gift of God that is within you through the laying on of my hands'), and Titus 1:5.",
+                        f3: "Lumen Gentium 20 and Apostolicam Actuositatem affirm that bishops have succeeded to the place of the apostles by divine institution.",
+                        f4: "St. Clement of Rome (1 Clement 42–44, c. 96 AD) records that the Apostles appointed bishops and deacons and provided for orderly succession.",
+                        f5: "Eastern Orthodoxy and Oriental Orthodoxy possess valid apostolic succession and valid priesthood; Protestant denominations lost valid episcopal succession in the 16th century.",
+                        f6: "Historical episcopal lists preserved by Hegesippus and Eusebius document unbroken apostolic lineages in Rome, Antioch, and Alexandria."
+                    }
+                },
+                {
+                    title: "The Most Holy Eucharist & Transubstantiation",
+                    options: ["True Body, Blood, Soul & Divinity of Christ", "Lutheran Consubstantiation", "Zwinglian Symbolic Memorialism"],
+                    diagnostics: {
+                        f1: "The Source and Summit of the Christian life: unites the believer substantially with the Risen Christ and applies the propitiatory sacrifice of Calvary.",
+                        f2: "Verified in John 6:51–58 ('My flesh is true food'), Luke 22:19–20 ('This is My Body... This is My Blood'), and 1 Corinthians 11:27–29.",
+                        f3: "Council of Trent (Session XIII) defines that by the consecration of the bread and wine, a conversion takes place of the whole substance into the Body and Blood of Christ.",
+                        f4: "St. Justin Martyr (First Apology 66, c. 155 AD) testifies that the consecrated food is not common bread or drink, but the flesh and blood of that incarnate Jesus.",
+                        f5: "Eastern Orthodoxy shares full faith in the Real Presence and Eucharistic sacrifice; Protestant views fragment across spiritual presence, consubstantiation, and pure symbolism.",
+                        f6: "Scientific investigations of Eucharistic miracles (e.g., Lanciano, Buenos Aires) have documented AB-type human myocardial tissue under duress."
+                    }
+                }
+            ]
+        }
+    ];
+
+    /* =========================================================================
+       2. VIRTUE & DOCILITY SELF-ASSESSMENT MATRIX (SCORE 2)
+       ========================================================================= */
+    const VIRTUE_CRITERIA = [
+        {
+            id: "docility",
+            title: "Docility to the Magisterium & Sacred Tradition",
+            desc: "Willingness to submit private judgment to the living teaching office of the Church.",
+            max: 10,
+            defaultVal: 8
+        },
+        {
+            id: "sacramental",
+            title: "Fidelity to Valid Sacraments (Baptism, Orders, Eucharist)",
+            desc: "Seeking valid apostolic succession and frequenting Confession & Holy Communion.",
+            max: 10,
+            defaultVal: 9
+        },
+        {
+            id: "anti_schism",
+            title: "Rejection of Heresy & Schismatic Tendencies",
+            desc: "Resisting sectarian pride, cafeteria Catholicism, and rupture from ecclesial communion.",
+            max: 10,
+            defaultVal: 8
+        },
+        {
+            id: "mortal_sin",
+            title: "Examination of Conscience & Moral Vigilance",
+            desc: "Self-reflection on moral choices, practical safeguards, and seeking Confession when appropriate; this slider cannot assess culpability or grace.",
+            max: 10,
+            defaultVal: 8
+        },
+        {
+            id: "cardinal",
+            title: "Practice of Cardinal Virtues (Prudence, Justice, Fortitude, Temperance)",
+            desc: "Ordering passions and intellect toward the objective moral good.",
+            max: 10,
+            defaultVal: 7
+        },
+        {
+            id: "theological",
+            title: "Charity & Humility ('Aiming Most High' in God)",
+            desc: "Pursuing holiness not for ego, but for the greater glory of God and salvation of souls.",
+            max: 10,
+            defaultVal: 9
+        }
+    ];
+
+    /* =========================================================================
+       3. BM CHRONOLOGY INITIAL ANCHORS
+       ========================================================================= */
+    const DEFAULT_BM_ANCHORS = [
+        { name: "Eusebius of Caesarea (Creation)", year: 5199, type: "BC", category: "Primeval", note: "Septuagint-based patristic chronology" },
+        { name: "James Ussher (Creation)", year: 4004, type: "BC", category: "Primeval", note: "Masoretic-based classical chronology" },
+        { name: "St. Bede the Venerable (Creation)", year: 3952, type: "BC", category: "Primeval", note: "De Temporum Ratione calculation" },
+        { name: "Call of Abraham", year: 1921, type: "BC", category: "Patriarchal", note: "Covenant of circumcision & promise" },
+        { name: "The Exodus & Sinai Covenant", year: 1446, type: "BC", category: "Patriarchal", note: "Passover & Mosaic Law" },
+        { name: "Dedication of Solomon's Temple", year: 966, type: "BC", category: "Patriarchal", note: "Liturgical centralization in Jerusalem" },
+        { name: "Incarnation & Nativity of Christ", year: 1, type: "AD", category: "Apostolic", note: "Fullness of Time (Gal 4:4)" },
+        { name: "Crucifixion, Resurrection & Pentecost", year: 33, type: "AD", category: "Apostolic", note: "Birth of the Catholic Church" },
+        { name: "First Council of Nicaea", year: 325, type: "AD", category: "Apostolic", note: "Definition of Homoousios" },
+        { name: "Council of Trent (Session XIII)", year: 1551, type: "AD", category: "Apostolic", note: "Dogmatic definition of Transubstantiation" }
+    ];
+
+    /* =========================================================================
+       4. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================= */
+    // Typed epistemic model: authority, evidence class and review state are distinct.
+    const EPISTEMIC_STATUSES = ["DEFINED", "AUTHORITATIVELY_TAUGHT", "THEOLOGICALLY_CERTAIN", "COMMON_OPINION", "PROBABLE", "DISPUTED", "SPECULATIVE", "UNSUPPORTED", "REFUTED", "UNKNOWN"];
+    const EVIDENCE_CLASSES = ["PRIMARY_SOURCE", "MAGISTERIAL_SOURCE", "PATRISTIC_SOURCE", "MANUSCRIPT", "ARCHAEOLOGICAL", "SECONDARY_SOURCE", "INFERENCE", "CONJECTURE", "UNKNOWN"];
+    const SACRAMENTAL_FINDING_STATES = ["INSUFFICIENT_EVIDENCE", "PRESUMED_VALID", "ESTABLISHED_VALID", "DOUBTFUL", "ESTABLISHED_INVALID", "REQUIRES_ECCLESIASTICAL_JUDGMENT"];
+    const SACRAMENTAL_FINDING_LABELS = {
+        INSUFFICIENT_EVIDENCE: "Insufficient evidence",
+        PRESUMED_VALID: "Presumed valid",
+        ESTABLISHED_VALID: "Established valid (sources reviewed)",
+        DOUBTFUL: "Doubtful — further inquiry needed",
+        ESTABLISHED_INVALID: "Established invalid (sources reviewed)",
+        REQUIRES_ECCLESIASTICAL_JUDGMENT: "Requires competent ecclesiastical judgment"
+    };
+
+    let ledgerEras = [];
+    let state = [];
+    let virtueScores = {};
+    let bmAnchors = [];
+    let sacramentalFindings = { baptism: "INSUFFICIENT_EVIDENCE", orders: "INSUFFICIENT_EVIDENCE", eucharist: "INSUFFICIENT_EVIDENCE" };
+    let currentEvidenceNode = null;
+    let currentBMFilter = "ALL";
+    let customModalCallback = null;
+
+    function stableNodeId(eraIndex, nodeIndex, title) {
+        const slug = String(title || "claim").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "claim";
+        return `CC-${eraIndex + 1}-${nodeIndex + 1}-${slug}`;
+    }
+
+    const SANDBOX_POOLS = [
+      [
+        {title:"John 6:51–58 • Bread of Life Discourse",detail:"Read the discourse in its literary context alongside the Last Supper narratives and 1 Corinthians 10–11.",meta:"Scripture • compare translations and textual notes"},
+        {title:"Genesis 14:18–20 • Melchizedek",detail:"Trace the bread and wine offering through Psalm 110 and Hebrews 7; distinguish typology from identity claims.",meta:"Scripture • typology and priesthood"},
+        {title:"Romans 8:28–30 • Predestination",detail:"Compare the Pauline text, patristic interpretation, and later Catholic theological schools.",meta:"Scripture • interpretive question"},
+        {title:"St. Ignatius of Antioch • Smyrnaeans 7",detail:"Examine the historical context and the Eucharistic language in this early second-century witness.",meta:"Patristic source • verify edition and translation"},
+        {title:"St. Irenaeus • Against Heresies III.3",detail:"Study Irenaeus's appeal to apostolic succession and the Roman Church in its polemical context.",meta:"Patristic source • verify chapter and translation"}
+      ],
+      [
+        {title:"33 AD • Paschal Triduum (illustrative anchor)",detail:"A traditional anchor for the Passion and Resurrection; chronology requires explicit assumptions and source notes.",meta:"BM display is a distance calculation, not an independent date proof"},
+        {title:"325 AD • Council of Nicaea",detail:"First Ecumenical Council; examine the creed, canons, and historical setting.",meta:"Historical anchor • primary documents needed"},
+        {title:"451 AD • Council of Chalcedon",detail:"Study the Definition of Faith and its reception across the churches.",meta:"Historical anchor • primary documents needed"},
+        {title:"1551 AD • Council of Trent, Session XIII",detail:"Examine the decree on the Most Holy Eucharist and its precise definitions.",meta:"Historical anchor • cite session and chapter/canon"},
+        {title:"Creation chronologies • MT / LXX / SP",detail:"Compare textual traditions and chronological calculations without treating one reconstruction as self-evident.",meta:"Competing models • document assumptions"}
+      ],
+      [
+        {title:"Thomism and Molinism",detail:"A longstanding theological dispute concerning grace and free will. Map what is defined, what is disputed, and what each school actually claims.",meta:"Theological schools • do not flatten internal differences"},
+        {title:"Creation days and literary interpretation",detail:"Distinguish the doctrinal claims about creation from competing interpretations of the days and chronology.",meta:"Interpretive question • cite magisterial context"},
+        {title:"Roman, Byzantine, and Maronite liturgical traditions",detail:"Compare distinct liturgical traditions within the Catholic communion without treating rites as doctrinal alternatives.",meta:"Liturgical history • source each tradition"},
+        {title:"Scotist and Thomist accounts of the Incarnation",detail:"Explore the scholastic question of whether the Incarnation would have occurred absent the Fall.",meta:"Scholastic question • opinion, not dogma"},
+        {title:"Private revelation and public Revelation",detail:"Distinguish the deposit of faith from private revelations and the Church's discernment of them.",meta:"CCC 66–67 • verify wording and context"}
+      ],
+      [],
+      [
+        {title:"What is the exact proposition?",detail:"Write one proposition in neutral language before deciding whether it is defined, disputed, probable, or unknown.",meta:"First-spot method • define the claim"},
+        {title:"What would count against this hypothesis?",detail:"Record contrary evidence and plausible alternatives rather than collecting only confirming material.",meta:"Adversarial review • avoid confirmation bias"},
+        {title:"What remains unresolved?",detail:"List uncertainties, missing sources, and distinctions that must not be collapsed.",meta:"Research discipline • unknown is not refuted"}
+      ]
+    ];
+    let customStudyNotes = [];
+    let pinnedFirstSpotItems = [];
+    let currentSpinnerSelection = [0,0,0,0,0];
+    const BOUNDARY_AUDIT_ITEMS = [
+      {id:"A1",title:"Do not infer truth from option order",detail:"Option [0] is an application baseline only. It is not automatically correct, authoritative, or reviewed."},
+      {id:"A2",title:"Separate dogma from theological opinion",detail:"Do not label a disputed school as heresy merely because it differs from a preferred school."},
+      {id:"A3",title:"Separate historical probability from theological certainty",detail:"Chronological reconstructions require source lineage, assumptions, and competing models."},
+      {id:"A4",title:"Do not infer sacramental validity from a score",detail:"Validity, liceity, and fruitfulness are distinct questions; difficult cases require competent ecclesiastical judgment."},
+      {id:"A5",title:"Do not assign personal culpability",detail:"The application cannot determine knowledge, consent, intention, mortal sin, or state of grace."},
+      {id:"A6",title:"No source, no verified attribution",detail:"A quotation, patristic attribution, or magisterial claim remains unverified until its source and context are recorded."},
+      {id:"A7",title:"No silent transformation",detail:"Preserve original claims and record revisions with dates and reasons."},
+      {id:"A8",title:"Unknown is not refuted",detail:"Insufficient evidence must remain distinct from contradiction or disproof."},
+      {id:"H1",title:"Gnostic and Docetic propositions",era:"1st–2nd centuries",detail:"Case study: denial of the goodness of creation or the reality of Christ's humanity. Distinguish the varied ancient movements rather than treating them as one uniform system.",remedy:"Compare the Apostles’ Creed, Johannine writings, and Irenaeus, Against Heresies; verify exact passages and translations."},
+      {id:"H2",title:"Arian propositions",era:"4th century",detail:"Case study: claims that the Son is a creature or not consubstantial with the Father.",remedy:"Compare the Nicene Creed (325), Constantinopolitan Creed (381), and primary conciliar evidence."},
+      {id:"H3",title:"Pelagian propositions",era:"5th–6th centuries",detail:"Case study: propositions concerning the necessity of grace, original sin, and the beginning of the Christian life. Avoid reducing every debate about grace to Pelagianism.",remedy:"Compare the relevant African councils and Second Council of Orange (529), with careful attention to their scope."},
+      {id:"H4",title:"Nestorian controversy and Christological language",era:"5th century",detail:"Case study: the unity of Christ's person and the title Theotokos. Use historically precise language; do not assume every person associated with the controversy held the same proposition.",remedy:"Compare the Council of Ephesus (431), Chalcedon (451), and primary texts from the controversy."},
+      {id:"H5",title:"Iconoclasm and sacred images",era:"8th–9th centuries",detail:"Case study: the legitimacy and theological meaning of sacred images, distinguishing veneration from the worship due to God alone.",remedy:"Compare the Second Council of Nicaea (787) and the history of its reception."},
+      {id:"H6",title:"Schism and ecclesial communion",era:"Historical / continuing topic",detail:"Case study: visible communion, ecclesial authority, and the conditions described in canon law. Do not infer the culpability or canonical status of an individual from a general label.",remedy:"Compare CIC canon 751, Lumen gentium, Unitatis redintegratio, and authoritative ecumenical sources."},
+      {id:"H7",title:"Reformation-era disputes about Scripture, Tradition, and Orders",era:"16th century onward",detail:"Case study: distinct positions on authority, apostolic succession, ministerial priesthood, and Eucharist. Do not flatten all Protestant communities into one doctrinal position.",remedy:"Compare Dei Verbum, Council of Trent, and the relevant confessional and historical sources."},
+      {id:"H8",title:"Modernism and doctrinal development",era:"19th–20th centuries",detail:"Case study: distinguish authentic development of doctrine from claims that reverse or dissolve the meaning of revealed dogma. Define the specific proposition before applying a historical label.",remedy:"Compare Pascendi dominici gregis, Dei Filius, and Dei Verbum in their full contexts."}
+    ];
+    let boundaryAuditFlags = {};
+
+    function ensureStructuredRecords() {
+        ledgerEras.forEach((era, eraIndex) => era.nodes.forEach((node, nodeIndex) => {
+            if (!node.id) node.id = stableNodeId(eraIndex, nodeIndex, node.title);
+            if (!node.evidence) node.evidence = {
+                epistemicStatus: "UNKNOWN",
+                evidenceClass: "UNKNOWN",
+                sources: [],
+                supportingClaims: "",
+                opposingClaims: "",
+                limitations: "Imported from the Gemini baseline. Its assertions and attributions have not yet been independently source-verified.",
+                reviewStatus: "UNREVIEWED",
+                origin: "Gemini baseline import",
+                revisionLog: []
+            };
+            if (!Array.isArray(node.evidence.sources)) node.evidence.sources = [];
+            if (!Array.isArray(node.evidence.revisionLog)) node.evidence.revisionLog = [];
+            if (!node.reviewStatus) node.reviewStatus = "NOT_REVIEWED";
+        }));
+        bmAnchors.forEach((anchor, index) => {
+            if (!anchor.id) anchor.id = `BM-${index + 1}-${String(anchor.name || "event").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 36)}`;
+            if (!anchor.provenance) anchor.provenance = { reviewStatus: "UNREVIEWED", sources: [], limitations: "Imported chronology entry; date and calculation have not yet been independently verified." };
+        });
+    }
+
+    function loadAppState() {
+        try {
+            const savedLedger = localStorage.getItem("cc_ledgerEras_v2");
+            const savedState = localStorage.getItem("cc_nodeState_v2");
+            const savedVirtues = localStorage.getItem("cc_virtueScores_v2");
+            const savedBM = localStorage.getItem("cc_bmAnchors_v2");
+            const savedSacramentalFindings = localStorage.getItem("cc_sacramentalFindings_v1");
+            customStudyNotes = JSON.parse(localStorage.getItem("cc_customStudyNotes_v1") || "[]");
+            pinnedFirstSpotItems = JSON.parse(localStorage.getItem("cc_pinnedFirstSpot_v1") || "[]");
+            boundaryAuditFlags = JSON.parse(localStorage.getItem("cc_boundaryAuditFlags_v1") || "{}");
+
+            ledgerEras = savedLedger ? JSON.parse(savedLedger) : JSON.parse(JSON.stringify(DEFAULT_LEDGER_ERAS));
+            state = savedState ? JSON.parse(savedState) : [];
+            virtueScores = savedVirtues ? JSON.parse(savedVirtues) : {};
+            bmAnchors = savedBM ? JSON.parse(savedBM) : JSON.parse(JSON.stringify(DEFAULT_BM_ANCHORS));
+            sacramentalFindings = savedSacramentalFindings ? JSON.parse(savedSacramentalFindings) : { baptism: "INSUFFICIENT_EVIDENCE", orders: "INSUFFICIENT_EVIDENCE", eucharist: "INSUFFICIENT_EVIDENCE" };
+            ensureStructuredRecords();
+
+            VIRTUE_CRITERIA.forEach(v => {
+                if (virtueScores[v.id] === undefined) {
+                    virtueScores[v.id] = v.defaultVal;
+                }
+            });
+        } catch (err) {
+            ledgerEras = JSON.parse(JSON.stringify(DEFAULT_LEDGER_ERAS));
+            state = [];
+            bmAnchors = JSON.parse(JSON.stringify(DEFAULT_BM_ANCHORS));
+            sacramentalFindings = { baptism: "INSUFFICIENT_EVIDENCE", orders: "INSUFFICIENT_EVIDENCE", eucharist: "INSUFFICIENT_EVIDENCE" };
+            customStudyNotes = []; pinnedFirstSpotItems = []; boundaryAuditFlags = {};
+            ensureStructuredRecords();
+        }
+    }
+
+    function saveAppState() {
+        try {
+            localStorage.setItem("cc_ledgerEras_v2", JSON.stringify(ledgerEras));
+            localStorage.setItem("cc_nodeState_v2", JSON.stringify(state));
+            localStorage.setItem("cc_virtueScores_v2", JSON.stringify(virtueScores));
+            localStorage.setItem("cc_bmAnchors_v2", JSON.stringify(bmAnchors));
+            localStorage.setItem("cc_sacramentalFindings_v1", JSON.stringify(sacramentalFindings));
+            localStorage.setItem("cc_customStudyNotes_v1", JSON.stringify(customStudyNotes));
+            localStorage.setItem("cc_pinnedFirstSpot_v1", JSON.stringify(pinnedFirstSpotItems));
+            localStorage.setItem("cc_boundaryAuditFlags_v1", JSON.stringify(boundaryAuditFlags));
+        } catch (e) {
+            // Ignore storage quota errors in sandboxed iframes
+        }
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById("toastBanner");
+        toast.textContent = msg;
+        toast.style.display = "block";
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+            toast.style.display = "none";
+        }, 3200);
+    }
+
+    /* =========================================================================
+       5. TAB NAVIGATION
+       ========================================================================= */
+    function switchTab(tabId) {
+        document.querySelectorAll(".main-view").forEach(v => v.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.getElementById("view-" + tabId).classList.add("active");
+        document.getElementById("tab-btn-" + tabId).classList.add("active");
+
+        if (tabId === "synthesis") renderSynthesisEngine();
+        if (tabId === "sandbox") { renderSandboxSpinner(); renderFirstSpotBoard(); }
+        if (tabId === "corruptions") renderBoundaryAudit();
+    }
+
+    /* =========================================================================
+       6. DYNAMIC LEDGER RENDERING & BIGINT FORENSIC ID MATH
+       ========================================================================= */
+    function syncState() {
+        let newState = [];
+        let oldIdx = 0;
+        ledgerEras.forEach(e => {
+            e.nodes.forEach(() => {
+                newState.push(state[oldIdx] !== undefined ? state[oldIdx] : 0);
+                oldIdx++;
+            });
+        });
+        state = newState;
+    }
+
+    function renderLedger() {
+        ensureStructuredRecords();
+        syncState();
+        const body = document.getElementById("ledgerBody");
+        body.innerHTML = "";
+        let idx = 0;
+
+        ledgerEras.forEach((e, eraIndex) => {
+            const head = document.createElement("div");
+            head.className = "era-head";
+            head.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span>${escapeHtml(e.era)}</span>
+                    <span class="text-xs font-mono text-stone-300 bg-black/50 px-2 py-0.5 rounded">${e.nodes.length} nodes</span>
+                </div>
+                <div class="flex gap-2">
+                    <button class="btn add-btn text-xs" onclick="promptAddRow(${eraIndex})">+ Add Node (Row)</button>
+                </div>
+            `;
+            body.appendChild(head);
+
+            e.nodes.forEach((n, nodeIndex) => {
+                const i = idx;
+                const row = document.createElement("div");
+                row.className = "node-row";
+                const searchStr = (n.title + " " + n.options.join(" ")).toLowerCase();
+                row.setAttribute("data-s", searchStr);
+
+                let optionsHtml = "";
+                n.options.forEach((optText, optIdx) => {
+                    const isActive = state[i] === optIdx ? "active" : "";
+                    optionsHtml += `<button class="btn ${isActive}" onclick="setLedgerVal(${i}, ${optIdx})">[${optIdx}] ${escapeHtml(optText)}</button>`;
+                });
+
+                row.innerHTML = `
+                    <div class="node-id">#${i + 1}</div>
+                    <div class="node-label-wrap">
+                        <span class="node-label">${escapeHtml(n.title)}</span>
+                        <button class="diag-badge" onclick="openDiagnosticInspector(${eraIndex}, ${nodeIndex})" title="Open 6-Filter Deposit of Faith Matrix">
+                            🔍 6-Filter Matrix
+                        </button>
+                    </div>
+                    <div class="options-container">
+                        ${optionsHtml}
+                        <button class="btn add-btn px-2.5 font-bold" onclick="promptAddColumn(${eraIndex}, ${nodeIndex})" title="Add correlating doctrinal option">+</button>
+                    </div>
+                `;
+                body.appendChild(row);
+                idx++;
+            });
+        });
+
+        document.getElementById("nodeCountBadge").textContent = `${idx} Nodes Active`;
+        filterLedger();
+        updateLedgerMath();
+        saveAppState();
+    }
+
+    function setLedgerVal(i, v) {
+        state[i] = v;
+        let cursor = 0;
+        for (const era of ledgerEras) {
+            for (const node of era.nodes) {
+                if (cursor === i) {
+                    node.reviewStatus = "USER_SELECTED_POSITION";
+                    node.lastReviewedAt = new Date().toISOString();
+                    break;
+                }
+                cursor++;
+            }
+            if (cursor > i) break;
+        }
+        renderLedger();
+        if (document.getElementById("view-synthesis").classList.contains("active")) {
+            renderSynthesisEngine();
+        }
+    }
+
+    function filterLedger() {
+        const q = (document.getElementById("search").value || "").toLowerCase();
+        document.querySelectorAll(".node-row").forEach(r => {
+            r.style.display = r.getAttribute("data-s").includes(q) ? "flex" : "none";
+        });
+    }
+
+    function updateLedgerMath() {
+        let maxCols = 2;
+        ledgerEras.forEach(e => {
+            e.nodes.forEach(n => {
+                if (n.options.length > maxCols) maxCols = n.options.length;
+            });
+        });
+
+        const base = BigInt(maxCols);
+        let id = 0n;
+        for (let i = 0; i < state.length; i++) {
+            id = (id * base) + BigInt(state[i]);
+        }
+        id += 1n;
+
+        const formattedID = id.toLocaleString("en-US");
+        const masterEl = document.getElementById("masterID");
+        masterEl.textContent = formattedID;
+        masterEl.title = formattedID;
+        document.getElementById("footerBaseDisplay").textContent = maxCols;
+
+        // Active final node context
+        const lastEra = ledgerEras[ledgerEras.length - 1];
+        const lastNode = lastEra && lastEra.nodes.length ? lastEra.nodes[lastEra.nodes.length - 1] : null;
+        const lastOptIdx = state.length ? state[state.length - 1] : 0;
+        const anchorText = lastNode ? (lastNode.options[lastOptIdx] || lastNode.title) : "Ready";
+        document.getElementById("anchor").textContent = anchorText;
+
+        // Update Synthesis I.D. continuously so footer stays synced
+        computeSynthesisScores();
+    }
+
+    function copyMasterID() {
+        const text = document.getElementById("masterID").textContent;
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast("Copied local ledger fingerprint.");
+    }
+
+    /* =========================================================================
+       7. 6-FILTER DIAGNOSTIC MATRIX MODAL
+       ========================================================================= */
+    function openDiagnosticInspector(eraIndex, nodeIndex) {
+        const node = ledgerEras[eraIndex].nodes[nodeIndex];
+        let flatIdx = 0;
+        for (let e = 0; e < eraIndex; e++) flatIdx += ledgerEras[e].nodes.length;
+        flatIdx += nodeIndex;
+
+        const selectedOpt = node.options[state[flatIdx]] || node.options[0];
+        const d = node.diagnostics || buildDefaultDiagnostics(node.title, node.options[0]);
+
+        document.getElementById("diagModalTitle").textContent = node.title;
+        currentEvidenceNode = node;
+        const ev = node.evidence || {};
+        document.getElementById("evidenceStatus").value = EPISTEMIC_STATUSES.includes(ev.epistemicStatus) ? ev.epistemicStatus : "UNKNOWN";
+        document.getElementById("evidenceClass").value = EVIDENCE_CLASSES.includes(ev.evidenceClass) ? ev.evidenceClass : "UNKNOWN";
+        document.getElementById("evidenceSources").value = (ev.sources || []).join("\n");
+        document.getElementById("evidenceSupports").value = ev.supportingClaims || "";
+        document.getElementById("evidenceOpposes").value = ev.opposingClaims || "";
+        document.getElementById("evidenceLimitations").value = ev.limitations || "";
+        document.getElementById("evidenceReviewBadge").textContent = ev.reviewStatus === "REVIEW_RECORDED" ? "REVIEW RECORD SAVED" : "UNREVIEWED / DRAFT";
+        document.getElementById("evidenceRevisionInfo").textContent = ev.reviewedAt ? `Last review: ${new Date(ev.reviewedAt).toLocaleString()} • ${((ev.revisionLog || []).length)} saved revision(s)` : "No human source review recorded.";
+        document.getElementById("diagModalSelection").innerHTML =
+            `Selected Node Position: <span class="px-2 py-0.5 rounded bg-amber-300/60 text-stone-950">[${state[flatIdx]}] ${escapeHtml(selectedOpt)}</span>` +
+            (state[flatIdx] === 0
+                ? ` <span class="text-emerald-800 ml-2">✔ Aligned with Deposit of Faith</span>`
+                : ` <span class="text-red-800 ml-2">⚠ Diverges from Orthodox Baseline [0]</span>`);
+
+        const filters = [
+            { num: "1", icon: "🙌", label: "How it forms our faith in this doctrine", text: d.f1 },
+            { num: "2", icon: "📜", label: "How we verify it against the Deposit of Faith (Scripture & Tradition)", text: d.f2 },
+            { num: "3", icon: "🇻🇦", label: "What does the Magisterium say about it?", text: d.f3 },
+            { num: "4", icon: "📚", label: "What do other scholars & Church Fathers say about it?", text: d.f4 },
+            { num: "5", icon: "🕊️", label: "What do other faiths believe about it?", text: d.f5 },
+            { num: "6", icon: "🏛️", label: "What do non-faith / secular groups have to say about it?", text: d.f6 }
+        ];
+
+        const container = document.getElementById("diagFiltersContent");
+        container.innerHTML = filters.map(f => `
+            <div class="bg-[#fffaf0] border border-[#d4b465] rounded-lg p-3 shadow-sm">
+                <div class="font-bold text-xs uppercase tracking-wide mb-1" style="color: var(--crimson);">
+                    ${f.num}. ${f.icon} ${f.label}
+                </div>
+                <p class="text-stone-900 leading-relaxed text-xs md:text-sm">${escapeHtml(f.text)}</p>
+            </div>
+        `).join("");
+
+        document.getElementById("diagnosticModal").style.display = "flex";
+    }
+
+    function saveEvidenceRecord() {
+        if (!currentEvidenceNode) return;
+        const oldEvidence = currentEvidenceNode.evidence || {};
+        const previous = {
+            epistemicStatus: oldEvidence.epistemicStatus || "UNKNOWN",
+            evidenceClass: oldEvidence.evidenceClass || "UNKNOWN",
+            sources: Array.isArray(oldEvidence.sources) ? [...oldEvidence.sources] : [],
+            supportingClaims: oldEvidence.supportingClaims || "",
+            opposingClaims: oldEvidence.opposingClaims || "",
+            limitations: oldEvidence.limitations || "",
+            reviewStatus: oldEvidence.reviewStatus || "UNREVIEWED",
+            reviewedAt: oldEvidence.reviewedAt || null
+        };
+        const now = new Date().toISOString();
+        const next = {
+            epistemicStatus: document.getElementById("evidenceStatus").value,
+            evidenceClass: document.getElementById("evidenceClass").value,
+            sources: document.getElementById("evidenceSources").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
+            supportingClaims: document.getElementById("evidenceSupports").value.trim(),
+            opposingClaims: document.getElementById("evidenceOpposes").value.trim(),
+            limitations: document.getElementById("evidenceLimitations").value.trim(),
+            reviewStatus: "REVIEW_RECORDED",
+            origin: previous.origin || "Gemini baseline import",
+            reviewedAt: now,
+            revisionLog: previous.revisionLog || []
+        };
+        next.revisionLog.push({ at: now, previous, changedTo: { ...next, revisionLog: undefined } });
+        currentEvidenceNode.evidence = next;
+        currentEvidenceNode.lastReviewedAt = now;
+        saveAppState();
+        document.getElementById("evidenceReviewBadge").textContent = "REVIEW RECORD SAVED";
+        document.getElementById("evidenceRevisionInfo").textContent = `Last review: ${new Date(now).toLocaleString()} • ${next.revisionLog.length} saved revision(s)`;
+        showToast("Evidence record saved with revision history. Source claims are not automatically authenticated.");
+        renderLedger();
+    }
+
+    function buildDefaultDiagnostics(title, primaryOpt) {
+        return {
+            f1: `Study question: how does "${title}" relate to faith, worship, moral life, and the wider Christian tradition?`,
+            f2: `Source task: identify the relevant biblical passages and the textual witnesses or editions being used. No verification is implied by this template.`,
+            f3: `Authority task: locate the exact Catechism, conciliar, papal, or other magisterial text and determine its actual level and scope of authority.`,
+            f4: `Historical task: identify primary patristic and scholarly references, including edition, section, and context; do not presume consensus.`,
+            f5: `Comparative task: describe other traditions in their own terms and distinguish shared beliefs from actual disagreements.`,
+            f6: `Critical task: record relevant historical, archaeological, philosophical, and secular interpretations, along with their evidence and limitations.`
+        };
+    }
+
+    /* =========================================================================
+       8. SPONTANEOUS NODE GENERATOR (GEMINI API + STRUCTURED FALLBACK)
+       ========================================================================= */
+    const RANDOM_THEOLOGICAL_TOPICS = [
+        "The Filioque & Procession of the Holy Spirit",
+        "The Immaculate Conception of the Blessed Virgin Mary",
+        "Purgatory & Suffrages for the Holy Souls",
+        "Sacramental Confession & Priestly Absolution (John 20:23)",
+        "The Hypostatic Union (Council of Chalcedon 451 AD)",
+        "Veneration of Sacred Icons (Second Council of Nicaea 787 AD)",
+        "Justification by Faith Working Through Love (Galatians 5:6)",
+        "Indissolubility of Sacramental Marriage (Matthew 19:6)",
+        "The Assumption of Mary Body and Soul into Heaven",
+        "Apostolic Tradition & Scriptural Canon (Council of Rome 382 AD)"
+    ];
+
+    async function generateSpontaneousNode(isRandom) {
+        const inputEl = document.getElementById("spontaneousTopicInput");
+        const statusEl = document.getElementById("generatorStatus");
+        const eraIndex = parseInt(document.getElementById("genEraSelect").value, 10) || 2;
+
+        let topic = inputEl.value.trim();
+        if (isRandom || !topic) {
+            topic = RANDOM_THEOLOGICAL_TOPICS[Math.floor(Math.random() * RANDOM_THEOLOGICAL_TOPICS.length)];
+            inputEl.value = topic;
+        }
+
+        statusEl.classList.remove("hidden");
+        statusEl.textContent = `⏳ Preparing an explicitly unverified study draft for "${topic}"...`;
+
+        let generatedNode = null;
+
+        try {
+            const apiKey = ""; // Deliberately disabled: never expose a provider key in browser code.
+            if (!apiKey) throw new Error("No protected server-side AI endpoint is configured.");
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const prompt = `Generate a forensic Catholic theological ledger node for the topic: "${topic}".
+Provide a neutral research outline with 3 clearly differentiated interpretations. Do not assume every topic has exactly one simple Catholic-versus-heretical binary. Distinguish defined doctrine, authoritative teaching, theological opinion, historical hypothesis, and disputed scholarship. Do not label a person or community heretical or schismatic. Do not invent quotations, references, dates, or magisterial rulings. Mark every unsupported detail as requiring verification.
+Also provide concise draft answers for all 6 diagnostic filters (f1: How it forms our faith, f2: Verification against Deposit of Faith Scripture & Tradition, f3: Magisterium teaching, f4: Patristic & ecclesiastical scholars' view, f5: Other faiths' beliefs, f6: Non-faith / secular perspective).`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING" },
+                            options: { type: "ARRAY", items: { type: "STRING" } },
+                            diagnostics: {
+                                type: "OBJECT",
+                                properties: {
+                                    f1: { type: "STRING" },
+                                    f2: { type: "STRING" },
+                                    f3: { type: "STRING" },
+                                    f4: { type: "STRING" },
+                                    f5: { type: "STRING" },
+                                    f6: { type: "STRING" }
+                                },
+                                required: ["f1", "f2", "f3", "f4", "f5", "f6"]
+                            }
+                        },
+                        required: ["title", "options", "diagnostics"]
+                    }
+                }
+            };
+
+            const res = await fetchWithRetry(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (rawJson) {
+                generatedNode = JSON.parse(rawJson);
+            }
+        } catch (err) {
+            // Structured local theological synthesis fallback when offline or unauthenticated
+            generatedNode = synthesizeLocalFallbackNode(topic);
+        }
+
+        if (!generatedNode || !Array.isArray(generatedNode.options) || generatedNode.options.length < 2) {
+            generatedNode = synthesizeLocalFallbackNode(topic);
+        }
+        generatedNode.evidence = {
+            epistemicStatus: "UNKNOWN", evidenceClass: "INFERENCE", sources: [],
+            supportingClaims: "", opposingClaims: "",
+            limitations: "AI/local draft only. No cited sources have been independently checked; do not treat generated language as magisterial or scholarly verification.",
+            reviewStatus: "UNREVIEWED", origin: "AI/local draft", revisionLog: []
+        };
+
+        ledgerEras[eraIndex].nodes.push(generatedNode);
+        renderLedger();
+
+        statusEl.textContent = `Draft node "${generatedNode.title}" added to ${ledgerEras[eraIndex].era}. It is marked UNREVIEWED until sources are checked.`;
+        showToast(`Added unverified study draft: ${generatedNode.title}`);
+    }
+
+    function synthesizeLocalFallbackNode(topic) {
+        return {
+            title: topic,
+            options: [
+                `Orthodox Catholic Synthesis (${topic})`,
+                `Partial / Separated Ecclesial View`,
+                `Secular / Symbolic Reduction`
+            ],
+            diagnostics: {
+                f1: `Study question: how does "${topic}" relate to Catholic faith, worship, and moral life?`,
+                f2: `Verification required: identify the exact scriptural passages, textual witnesses, and relevant interpretive context.`,
+                f3: `Authority review required: locate exact magisterial texts and classify their authority; this draft makes no claim that a proposition is defined or binding.`,
+                f4: `Patristic review required: identify exact works, book/chapter/section references, translations, and any disagreement among authors.`,
+                f5: `Comparative review required: describe traditions accurately and cite representative primary sources.`,
+                f6: `Historical-critical review required: identify relevant scholarship and distinguish evidence from inference.`
+            }
+        };
+    }
+
+    async function fetchWithRetry(url, options, retries = 2, delay = 800) {
+        for (let attempt = 0; attempt <= retries; attempt++) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                return response;
+            } catch (err) {
+                if (attempt === retries) throw err;
+                await new Promise(r => setTimeout(r, delay * Math.pow(2, attempt)));
+            }
+        }
+    }
+
+    /* =========================================================================
+       9. LOAD 200-NODE EXPANSION PACK (NOVENDECILLION BIGINT STRESS TEST)
+       ========================================================================= */
+    function load200NodeExpansion() {
+        let currentTotal = ledgerEras.reduce((acc, e) => acc + e.nodes.length, 0);
+        if (currentTotal >= 200) {
+            showToast(`Ledger already contains ${currentTotal} active nodes!`);
+            return;
+        }
+
+        const dogmaticDomains = [
+            "Trinitarian Procession", "Christological Nature", "Soteriological Merit", "Sacramental Character",
+            "Ecclesial Apostolicity", "Marian Mediation", "Eschatological Judgment", "Natural Law Precept",
+            "Liturgical Anamnesis", "Patristic Consensus", "Thomistic Metaphysics", "Grace & Free Will"
+        ];
+
+        const needed = 205 - currentTotal;
+        const expansionEra = {
+            era: `V. Comprehensive 200+ Node Deposit of Faith Matrix (+${needed} Forensic Nodes)`,
+            nodes: []
+        };
+
+        for (let k = 1; k <= needed; k++) {
+            const domain = dogmaticDomains[(k - 1) % dogmaticDomains.length];
+            const nodeNum = currentTotal + k;
+            const title = `Node ${nodeNum}: ${domain} — Forensic Article ${Math.ceil(k / 12)}.${((k - 1) % 12) + 1}`;
+            expansionEra.nodes.push({
+                title,
+                options: [
+                    "Proposed Catholic / Magisterial position — requires source review",
+                    "Alternative theological or historical interpretation — classify case by case",
+                    "External / critical interpretation — describe without presuming error"
+                ],
+                diagnostics: buildDefaultDiagnostics(title, "Proposed position — requires source review"),
+                evidence: {
+                    epistemicStatus: "UNKNOWN", evidenceClass: "UNKNOWN", sources: [],
+                    supportingClaims: "", opposingClaims: "",
+                    limitations: "Generated placeholder for interface and BigInt stress testing. This is not an independently researched article or verified doctrinal node.",
+                    reviewStatus: "UNREVIEWED", origin: "Synthetic stress-test placeholder", revisionLog: []
+                }
+            });
+        }
+
+        ledgerEras.push(expansionEra);
+        renderLedger();
+        showToast(`Loaded ${needed} clearly marked stress-test placeholders. They are not researched articles.`);
+    }
+
+    /* =========================================================================
+       10. TWO-SCORE SYNTHESIS & SACRAMENTAL READINESS ENGINE (TAB 2)
+       ========================================================================= */
+    function computeSynthesisScores() {
+        // This is a study tracker, not a doctrinal verdict. Only explicitly selected nodes count as reviewed.
+        let totalNodes = 0;
+        let reviewedNodes = 0;
+        let alignedSelections = 0;
+        let idx = 0;
+        ledgerEras.forEach(e => e.nodes.forEach(n => {
+            totalNodes++;
+            if (n.reviewStatus === "USER_SELECTED_POSITION") {
+                reviewedNodes++;
+                if ((state[idx] ?? 0) === 0) alignedSelections++;
+            }
+            idx++;
+        }));
+        const score1Pct = reviewedNodes > 0 ? Math.round((alignedSelections / reviewedNodes) * 100) : 0;
+
+        // Score 2 is solely self-reported reflection; it is not an objective measure of virtue or culpability.
+        let virtueRaw = 0;
+        let virtueMax = 0;
+        VIRTUE_CRITERIA.forEach(v => {
+            virtueRaw += Number(virtueScores[v.id] ?? 0);
+            virtueMax += v.max;
+        });
+        const score2Pct = virtueMax > 0 ? Math.round((virtueRaw / virtueMax) * 100) : 0;
+        const hexReviewed = reviewedNodes.toString(16).toUpperCase().padStart(3, "0");
+        const hexVirt = virtueRaw.toString(16).toUpperCase().padStart(2, "0");
+        const tierCode = reviewedNodes === 0 ? "UNREVIEWED" : reviewedNodes < totalNodes ? "IN_PROGRESS" : "REVIEWED_SET";
+        const synthesisID = `STUDY-${alignedSelections.toString(16).toUpperCase()}-${hexReviewed}-${hexVirt}-${tierCode}`;
+        const miniEl = document.getElementById("footerSynthesisMini");
+        if (miniEl) miniEl.textContent = synthesisID;
+        return { totalNodes, reviewedNodes, alignedSelections, score1Pct, virtueRaw, virtueMax, score2Pct, synthesisID };
+    }
+
+    function renderSynthesisEngine() {
+        const metrics = computeSynthesisScores();
+
+        // Update Top Banner
+        document.getElementById("synthesisUniqueID").textContent = metrics.synthesisID;
+        const statusEl = document.getElementById("christianContinuityStatus");
+        const subEl = document.getElementById("continuitySubtext");
+
+        statusEl.textContent = metrics.reviewedNodes === 0 ? "NO POSITIONS SELECTED YET" : "POSITION SELECTIONS RECORDED";
+        statusEl.style.color = "#facc15";
+        subEl.textContent = "This indicator describes application activity only. It cannot certify orthodoxy, communion, sacramental validity, culpability, or grace.";
+
+        // Update Score 1 UI: report reviewed selections, never imply automatic orthodoxy.
+        document.getElementById("score1Display").textContent = metrics.reviewedNodes ? `${metrics.score1Pct}%` : "—";
+        document.getElementById("score1Fraction").textContent = `${metrics.alignedSelections} option-[0] selections / ${metrics.reviewedNodes} selected • ${metrics.totalNodes} total`;
+        document.getElementById("score1Bar").style.width = `${metrics.score1Pct}%`;
+
+        // Orthodoxy Audit List
+        const auditList = document.getElementById("orthodoxyAuditList");
+        let auditHtml = "";
+        let flatIdx = 0;
+        ledgerEras.forEach(e => {
+            e.nodes.forEach(n => {
+                const chosen = state[flatIdx] ?? 0;
+                const reviewed = n.reviewStatus === "USER_SELECTED_POSITION";
+                const baseline = reviewed && chosen === 0;
+                auditHtml += `
+                    <div class="flex justify-between items-center p-1.5 rounded ${!reviewed ? "bg-stone-900/50" : baseline ? "bg-stone-900/70" : "bg-amber-950/40 border border-amber-800/60"}">
+                        <span class="truncate pr-2 text-stone-200">#${flatIdx + 1} ${escapeHtml(n.title)}</span>
+                        <span class="whitespace-nowrap font-bold ${!reviewed ? "text-stone-400" : baseline ? "text-emerald-400" : "text-amber-400"}">
+                            ${!reviewed ? "○ No position selected" : baseline ? "Selected option [0]" : `Selected option [${chosen}] ${escapeHtml(n.options[chosen])}`}
+                        </span>
+                    </div>
+                `;
+                flatIdx++;
+            });
+        });
+        auditList.innerHTML = auditHtml;
+
+        // Update Score 2 UI & Sliders
+        document.getElementById("score2Display").textContent = `${metrics.score2Pct}%`;
+        document.getElementById("score2Raw").textContent = `${metrics.virtueRaw} / ${metrics.virtueMax} Virtue Pts`;
+        document.getElementById("score2Bar").style.width = `${metrics.score2Pct}%`;
+
+        const virtueContainer = document.getElementById("virtueMatrixContainer");
+        virtueContainer.innerHTML = VIRTUE_CRITERIA.map(v => {
+            const val = virtueScores[v.id] || 0;
+            return `
+                <div class="bg-stone-900/80 p-2.5 rounded border border-stone-800">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold text-stone-100">${escapeHtml(v.title)}</span>
+                        <span class="font-mono font-bold text-amber-400">${val} / ${v.max}</span>
+                    </div>
+                    <p class="text-[11px] text-stone-400 mb-1.5">${escapeHtml(v.desc)}</p>
+                    <input type="range" min="0" max="${v.max}" value="${val}"
+                        class="w-full accent-amber-500 cursor-pointer"
+                        oninput="updateVirtueScore('${v.id}', this.value)">
+                </div>
+            `;
+        }).join("");
+
+        // Render Three Sacramental Pillars
+        renderSacramentalPillars();
+
+        // Render Virtue & Anti-Schism Prescriptions
+        renderVirtuePrescriptions(metrics);
+    }
+
+    function updateVirtueScore(id, val) {
+        virtueScores[id] = parseInt(val, 10);
+        saveAppState();
+        renderSynthesisEngine();
+    }
+
+    function updateSacramentalFinding(key, value) {
+        if (!SACRAMENTAL_FINDING_STATES.includes(value)) return;
+        sacramentalFindings[key] = value;
+        saveAppState();
+        renderSacramentalPillars();
+    }
+
+    function renderSacramentalPillars() {
+        const pillars = [
+            { key: "baptism", name: "1. Baptism", matter: "Natural water and the Trinitarian baptismal formula; examine the actual rite and circumstances.", effect: "Research record only. Validity questions can require examination of matter, form, minister, intention, and the facts of the case." },
+            { key: "orders", name: "2. Holy Orders", matter: "Examine the ordaining bishop, succession, rite, matter/form, and applicable ecclesial determinations.", effect: "Do not infer validity or invalidity from a person's moral character or a generic denominational label." },
+            { key: "eucharist", name: "3. Eucharist", matter: "Examine valid priestly ordination, matter, sacramental form, and the actual celebration.", effect: "The application cannot verify a consecration or determine sacramental status from a ledger selection." }
+        ];
+        const grid = document.getElementById("sacramentalPillarsGrid");
+        grid.innerHTML = pillars.map(p => {
+            const value = sacramentalFindings[p.key] || "INSUFFICIENT_EVIDENCE";
+            const label = SACRAMENTAL_FINDING_LABELS[value] || SACRAMENTAL_FINDING_LABELS.INSUFFICIENT_EVIDENCE;
+            return `
+                <div class="p-4 rounded-lg border bg-stone-900/50 border-stone-700">
+                    <div class="font-bold text-sm text-stone-100 mb-2">${p.name}</div>
+                    <label class="block text-xs text-amber-300 font-bold mb-1" for="finding-${p.key}">Research finding (manually recorded)</label>
+                    <select id="finding-${p.key}" class="input-dark w-full text-xs" onchange="updateSacramentalFinding('${p.key}', this.value)">
+                        ${SACRAMENTAL_FINDING_STATES.map(stateKey => `<option value="${stateKey}" ${value === stateKey ? "selected" : ""}>${SACRAMENTAL_FINDING_LABELS[stateKey]}</option>`).join("")}
+                    </select>
+                    <div class="text-xs text-amber-300/90 mt-3 mb-1"><strong>Relevant inquiry:</strong> ${p.matter}</div>
+                    <p class="text-xs text-stone-300 leading-relaxed">${p.effect}</p>
+                    <div class="text-[10px] text-stone-500 mt-3">Recorded status: ${escapeHtml(label)}. Not an ecclesiastical judgment.</div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function getFlatIndex(eraIdx, nodeIdx) {
+        let count = 0;
+        for (let e = 0; e < eraIdx; e++) {
+            count += ledgerEras[e].nodes.length;
+        }
+        return count + nodeIdx;
+    }
+
+    function renderVirtuePrescriptions(metrics) {
+        const list = document.getElementById("virtuePrescriptionsList");
+        const items = [];
+
+        if ((virtueScores.docility || 0) < 8 || metrics.score1Pct < 85) {
+            items.push({
+                title: "Remedying Private Judgment & Intellectual Pride",
+                remedy: "Practice Studiousness (Studiositas) & Humility: read the Catechism of the Catholic Church alongside the Church Fathers before forming private theological opinions."
+            });
+        }
+        if ((virtueScores.anti_schism || 0) < 8) {
+            items.push({
+                title: "Overcoming Schismatic & Sectarian Tendencies",
+                remedy: "Cultivate Ecclesial Charity & Obedience: pray for the Pope and local Bishop daily; remember St. Cyprian's maxim that one cannot have God as Father without the Church as Mother."
+            });
+        }
+        if ((virtueScores.mortal_sin || 0) < 9) {
+            items.push({
+                title: "Practical Support for Confession & Custody of the Senses",
+                remedy: "Consider a regular Examination of Conscience, appropriate occasions for Confession, custody of the eyes, and practical steps to avoid occasions that lead you away from your commitments. This prompt does not assess culpability or grace."
+            });
+        }
+        items.push({
+            title: "Aiming Most High: Prayer & Sacramental Life",
+            remedy: "Consider daily mental prayer (Lectio Divina), participation in the liturgy, and seeking appropriate pastoral guidance about sacramental questions."
+        });
+
+        list.innerHTML = items.map(it => `
+            <div class="bg-stone-900/90 p-3 rounded border border-stone-800">
+                <div class="font-bold text-amber-400 mb-1">⚔️ ${escapeHtml(it.title)}</div>
+                <p class="text-stone-300 leading-relaxed">${escapeHtml(it.remedy)}</p>
+            </div>
+        `).join("");
+    }
+
+    /* =========================================================================
+       11. BM CHRONOLOGY TIMELINE (TAB 3)
+       ========================================================================= */
+    function initBM() {
+        const container = document.getElementById("mindmap");
+        container.innerHTML = "";
+
+        const computed = bmAnchors
+            .filter(item => currentBMFilter === "ALL" || item.category === currentBMFilter)
+            .map(item => {
+                const bmVal = item.type === "BC"
+                    ? 2026 + Math.abs(item.year) - 1
+                    : 2026 - Math.abs(item.year);
+                return { ...item, bm: bmVal };
+            })
+            .sort((a, b) => b.bm - a.bm);
+
+        computed.forEach(s => {
+            const card = document.createElement("div");
+            card.className = "dark-card flex flex-col justify-between";
+            card.innerHTML = `
+                <div>
+                    <div class="flex justify-between items-start gap-2">
+                        <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-stone-900 border border-stone-700 text-amber-400">
+                            ${escapeHtml(s.category)}
+                        </span>
+                        <span class="text-xs font-mono text-stone-400">${s.year} ${s.type}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-stone-100 mt-2">${escapeHtml(s.name)}</h3>
+                    <p class="text-xs text-stone-400 mt-1">${escapeHtml(s.note || "Historical Chronology Anchor")}</p>
+                    <p class="text-[10px] text-amber-400 mt-2">${(s.provenance && s.provenance.reviewStatus === "HUMAN_REVIEWED") ? "Source review recorded" : "Date/source verification pending"}</p>
+                    ${(s.provenance && s.provenance.sources && s.provenance.sources.length) ? `<p class="text-[10px] text-stone-500 mt-1">${escapeHtml(s.provenance.sources.join("; "))}</p>` : ""}
+                </div>
+                <div class="mt-4 pt-2 border-t border-stone-800 flex justify-between items-baseline">
+                    <span class="text-xs text-stone-400">BM Distance:</span>
+                    <span class="text-lg font-bold font-mono" style="color: var(--gold);">${s.bm.toLocaleString()} BM</span>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function filterBM(cat, btnEl) {
+        currentBMFilter = cat;
+        document.querySelectorAll(".bm-filter-btn").forEach(b => b.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+        initBM();
+    }
+
+    function addBMAnchor() {
+        const name = document.getElementById("bmNewName").value.trim();
+        const year = parseInt(document.getElementById("bmNewYear").value, 10);
+        const type = document.getElementById("bmNewEraType").value;
+        const category = document.getElementById("bmNewCategory").value;
+        const sourceReference = document.getElementById("bmNewSource").value.trim();
+
+        if (!name || isNaN(year) || year <= 0) {
+            showToast("Please enter a valid event name and positive year.");
+            return;
+        }
+
+        bmAnchors.push({
+            name,
+            year,
+            type,
+            category,
+            note: "Custom Chronology Anchor",
+            provenance: { reviewStatus: "UNREVIEWED", sources: sourceReference ? [sourceReference] : [], limitations: "Custom date entered by user; source and calculation not yet independently verified." }
+        });
+
+        document.getElementById("bmNewName").value = "";
+        document.getElementById("bmNewYear").value = "";
+        document.getElementById("bmNewSource").value = "";
+        saveAppState();
+        initBM();
+        showToast(`Added ${name} (${year} ${type}) to BM Timeline!`);
+    }
+
+    /* =========================================================================
+       12. LITURGICAL STORYBOOK & LIVE APIS (TAB 4)
+       ========================================================================= */
+    async function fetchLiveVerse() {
+        const box = document.getElementById("apiVerseContainer");
+        const passage = document.getElementById("biblePassage").value;
+        const version = document.getElementById("bibleVersion").value;
+
+        const passageVerseMap = {
+            "JHN/20": [1, 19, 21, 22, 23, 28],
+            "JHN/6": [51, 53, 54, 55, 56],
+            "MAT/16": [16, 17, 18, 19],
+            "LUK/22": [19, 20]
+        };
+
+        const targetVerses = passageVerseMap[passage] || [1];
+        box.innerHTML = `<span class="text-stone-600">Fetching live sacred text (${version} — ${passage.replace("/", " ")}) from Free Bible API...</span>`;
+
+        try {
+            const url = `https://bible.helloao.org/api/${version}/${passage}.json`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error("API Offline");
+            const data = await res.json();
+
+            const versesHtml = targetVerses.map(vNum => {
+                const vObj = data.chapter?.verses?.find(v => v.verse === vNum);
+                if (!vObj) return "";
+                const textStr = Array.isArray(vObj.content)
+                    ? vObj.content.map(c => (typeof c === "string" ? c : c.text || "")).join(" ")
+                    : (vObj.text || "");
+                return `<div class="mb-1.5"><sup class="font-bold text-[#800000] mr-1">${vNum}</sup>${escapeHtml(textStr.trim())}</div>`;
+            }).join("");
+
+            if (!versesHtml.trim()) throw new Error("Empty verses");
+
+            box.innerHTML = `
+                <div class="not-italic font-sans text-xs font-bold uppercase tracking-wider text-[#800000] mb-2">
+                    📖 Live Sacred Scripture (${version} • ${passage.replace("/", " ")})
+                </div>
+                ${versesHtml}
+            `;
+        } catch (err) {
+            box.innerHTML = `
+                <div class="not-italic font-sans text-xs font-bold uppercase tracking-wider text-[#800000] mb-1">
+                    📖 Sacred Scripture Fallback (${passage.replace("/", " ")})
+                </div>
+                <p>"And on the first day of the week, Mary Magdalene came early, while it was still dark, to the tomb, and saw the stone taken away from the tomb." (John 20:1)</p>
+            `;
+        }
+    }
+
+    function updateStoryRiteAndTone() {
+        const rite = document.getElementById("relTone").value;
+        const level = document.getElementById("readLevel").value;
+        const noteBox = document.getElementById("riteCommentaryBox");
+
+        const riteNotes = {
+            Roman: "<strong>Roman Rite Liturgical Note:</strong> During the Easter Octave, the Sequence <em>Victimae Paschali Laudes</em> directly interrogates Mary Magdalene ('Dic nobis Maria, quid vidisti in via?') as a forensic witness to the Resurrection.",
+            Byzantine: "<strong>Byzantine Rite Liturgical Note:</strong> In the Divine Liturgy of St. John Chrysostom, the Myrrh-Bearing Women are commemorated on the Second Sunday after Pascha alongside Joseph of Arimathea, proclaiming <em>Christos Anesti!</em>",
+            Maronite: "<strong>Maronite / West Syriac Rite Note:</strong> Rooted in the ancient Church of Antioch where disciples were first called Christians (Acts 11:26), the Anaphora of St. Peter preserves Aramaic liturgical echoes of the Upper Room."
+        };
+
+        const levelTag = level === "K-12"
+            ? " [Catechetical Focus: Recognizing Jesus in the Sacraments]"
+            : level === "College"
+                ? " [Seminary Focus: Historical-Critical & Apostolic Witness]"
+                : " [Patristic Focus: Mystagogical & Typological Exegesis]";
+
+        noteBox.innerHTML = riteNotes[rite] + `<span class="block mt-1 font-semibold text-[#800000]">${levelTag}</span>`;
+    }
+
+    async function openGPT(el) {
+        const query = el.getAttribute("data-query");
+        const patristicNote = el.getAttribute("data-patristic") || "Witness to the Apostolic Deposit of Faith.";
+        const modal = document.getElementById("gptModal");
+        const content = document.getElementById("gptContent");
+
+        modal.style.display = "flex";
+        content.innerHTML = `<div class="text-center py-8 italic text-stone-700">Consulting Patristic Records &amp; Wikipedia Biographical Archive for <strong>${escapeHtml(query)}</strong>...</div>`;
+
+        try {
+            const wikiTitle = encodeURIComponent(query.replace(/ /g, "_"));
+            const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`);
+            if (!res.ok) throw new Error("Summary unavailable");
+            const data = await res.json();
+
+            const thumbHtml = data.thumbnail?.source
+                ? `<img src="${data.thumbnail.source}" alt="${escapeHtml(query)}" class="w-16 h-16 rounded-full object-cover border-2 border-[#d4af37] flex-shrink-0">`
+                : `<div class="w-16 h-16 rounded-full bg-[#800000] text-[#f4e4bc] flex items-center justify-center font-bold text-xl border-2 border-[#d4af37] flex-shrink-0">✝</div>`;
+
+            content.innerHTML = `
+                <div class="flex items-center gap-4 border-b-2 border-[#c8a951] pb-3 mb-4">
+                    ${thumbHtml}
+                    <div>
+                        <span class="text-[10px] font-sans font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#800000] text-[#f4e4bc]">
+                            Patristic &amp; Historical Dossier
+                        </span>
+                        <h2 class="text-xl font-bold mt-1" style="color: var(--crimson);">${escapeHtml(data.title || query)}</h2>
+                        <div class="text-xs italic text-stone-600">${escapeHtml(data.description || "Sacred History Figure")}</div>
+                    </div>
+                </div>
+
+                <div class="bg-[#fff8e6] border-l-4 border-[#800000] p-3 rounded-r mb-4 text-sm">
+                    <div class="font-bold text-xs uppercase tracking-wider text-[#800000] mb-1">📜 Catholic Patristic &amp; Magisterial Context</div>
+                    <p class="text-stone-900 leading-relaxed">${escapeHtml(patristicNote)}</p>
+                </div>
+
+                <div class="text-sm text-stone-900 leading-relaxed space-y-2">
+                    <div class="font-bold text-xs uppercase tracking-wider text-stone-700">🏛️ Historical Summary (Wikipedia REST API)</div>
+                    <p>${escapeHtml(data.extract || "Historical record retrieved.")}</p>
+                </div>
+            `;
+        } catch (err) {
+            content.innerHTML = `
+                <h2 class="text-xl font-bold mb-2" style="color: var(--crimson);">${escapeHtml(query)}</h2>
+                <div class="bg-[#fff8e6] border-l-4 border-[#800000] p-3 rounded-r text-sm">
+                    <strong>Patristic Record:</strong> ${escapeHtml(patristicNote)}
+                </div>
+            `;
+        }
+    }
+
+    /* =========================================================================
+       13. CUSTOM MODALS (ADD ROW, ADD COLUMN, ADD ERA, RESET, EXPORT)
+       ========================================================================= */
+    function promptAddRow(eraIndex) {
+        openCustomModal("addRow", { eraIndex });
+    }
+
+    function promptAddColumn(eraIndex, nodeIndex) {
+        openCustomModal("addCol", { eraIndex, nodeIndex });
+    }
+
+    function openCustomModal(mode, payload = {}) {
+        const modal = document.getElementById("customInputModal");
+        const title = document.getElementById("customModalTitle");
+        const desc = document.getElementById("customModalDesc");
+        const body = document.getElementById("customModalBody");
+        const confirmBtn = document.getElementById("customModalConfirmBtn");
+
+        body.innerHTML = "";
+        modal.style.display = "flex";
+
+        if (mode === "addRow") {
+            title.textContent = "Add New Theological Node (Row)";
+            desc.textContent = `Adding to: ${ledgerEras[payload.eraIndex].era}`;
+            body.innerHTML = `
+                <input type="text" id="cmNodeTitle" class="w-full p-2 rounded border border-stone-500 bg-white text-stone-900 text-sm" placeholder="Node Title (e.g., Real Presence in John 6)">
+                <input type="text" id="cmOpt0" class="w-full p-2 rounded border border-stone-500 bg-white text-stone-900 text-sm" placeholder="[0] Orthodox Baseline Option">
+                <input type="text" id="cmOpt1" class="w-full p-2 rounded border border-stone-500 bg-white text-stone-900 text-sm" placeholder="[1] Alternative / Divergent Option">
+            `;
+            confirmBtn.onclick = () => {
+                const nTitle = document.getElementById("cmNodeTitle").value.trim() || "Custom Theological Node";
+                const o0 = document.getElementById("cmOpt0").value.trim() || "Orthodox Deposit of Faith";
+                const o1 = document.getElementById("cmOpt1").value.trim() || "Divergent Interpretation";
+                ledgerEras[payload.eraIndex].nodes.push({
+                    title: nTitle,
+                    options: [o0, o1],
+                    diagnostics: buildDefaultDiagnostics(nTitle, o0)
+                });
+                closeModal("customInputModal");
+                renderLedger();
+                showToast(`Added Node: ${nTitle}`);
+            };
+        } else if (mode === "addCol") {
+            const node = ledgerEras[payload.eraIndex].nodes[payload.nodeIndex];
+            title.textContent = "Add Correlating Option Column";
+            desc.textContent = `Node: ${node.title}`;
+            body.innerHTML = `
+                <input type="text" id="cmNewColText" class="w-full p-2 rounded border border-stone-500 bg-white text-stone-900 text-sm" placeholder="Option Label (e.g., Symbolic Memorialism)">
+            `;
+            confirmBtn.onclick = () => {
+                const colText = document.getElementById("cmNewColText").value.trim();
+                if (colText) {
+                    node.options.push(colText);
+                    closeModal("customInputModal");
+                    renderLedger();
+                    showToast(`Added Option: ${colText}`);
+                }
+            };
+        } else if (mode === "addEra") {
+            title.textContent = "Add New Historical / Theological Era";
+            desc.textContent = "Create a new major section in the Dynamic Forensic Ledger.";
+            body.innerHTML = `
+                <input type="text" id="cmEraTitle" class="w-full p-2 rounded border border-stone-500 bg-white text-stone-900 text-sm" placeholder="e.g., V. Medieval Scholastic & Counter-Reformation Era">
+            `;
+            confirmBtn.onclick = () => {
+                const eraName = document.getElementById("cmEraTitle").value.trim();
+                if (eraName) {
+                    ledgerEras.push({
+                        era: eraName,
+                        nodes: [{
+                            title: "Inaugural Doctrinal Anchor",
+                            options: ["Magisterial & Patristic Consensus", "Private Divergence"],
+                            diagnostics: buildDefaultDiagnostics("Inaugural Doctrinal Anchor", "Magisterial & Patristic Consensus")
+                        }]
+                    });
+                    closeModal("customInputModal");
+                    renderLedger();
+                    showToast(`Created Era: ${eraName}`);
+                }
+            };
+        } else if (mode === "resetConfirm") {
+            title.textContent = "Reset Ledger to Canonical Defaults?";
+            desc.textContent = "This will clear custom added nodes and restore the default historical eras and virtue scores.";
+            confirmBtn.onclick = () => {
+                localStorage.removeItem("cc_ledgerEras_v2");
+                localStorage.removeItem("cc_nodeState_v2");
+                localStorage.removeItem("cc_virtueScores_v2");
+                localStorage.removeItem("cc_bmAnchors_v2");
+                localStorage.removeItem("cc_sacramentalFindings_v1");
+                loadAppState();
+                closeModal("customInputModal");
+                renderLedger();
+                initBM();
+                renderSynthesisEngine();
+                showToast("Ledger restored to canonical defaults.");
+            };
+        }
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = "none";
+    }
+
+    function exportLedgerJSON() {
+        const metrics = computeSynthesisScores();
+        const exportObj = {
+            schemaVersion: "1.1.0",
+            exportedAt: new Date().toISOString(),
+            localLedgerFingerprint: document.getElementById("masterID").textContent,
+            studyFingerprint: metrics.synthesisID,
+            studyTracker: { reviewedNodes: metrics.reviewedNodes, totalNodes: metrics.totalNodes, baselineSelections: metrics.alignedSelections, selfReportedReflectionPct: metrics.score2Pct },
+            interpretationWarning: "These scores are application activity and self-report only. They do not establish doctrinal truth, sacramental validity, ecclesial communion, culpability, or state of grace.",
+            sacramentalFindings,
+            sandboxStudyNotes: customStudyNotes,
+            pinnedFirstSpotItems,
+            boundaryAuditFlags,
+            nodeEvidenceRecords: ledgerEras.flatMap(era => era.nodes.map(node => ({ id: node.id, title: node.title, evidence: node.evidence }))),
+            nodeSelections: state,
+            virtueScores,
+            ledgerEras,
+            bmAnchors
+        };
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `catholic-companion-forensic-ledger-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported Forensic Ledger & Synthesis JSON!");
+    }
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    /* =========================================================================
+       13. FIVE-RING SANDBOX + BOUNDARY AUDIT (integrated extension)
+       ========================================================================= */
+    function getCombinedRingPools() {
+        const timeline = bmAnchors.length ? bmAnchors.map(a => {
+            const year = Number(a.year);
+            const bm = a.type === "BC" ? 2026 + Math.abs(year) - 1 : 2026 - Math.abs(year);
+            return {title:`${a.name || "Chronology anchor"} • ${Math.abs(year)} ${a.type || "AD"} • ${bm.toLocaleString()} BM`,detail:a.note || "Imported timeline anchor. Verify date, calendar, and calculation assumptions.",meta:`${a.category || "Unclassified"} • ${a.provenance?.reviewStatus || "UNREVIEWED"}`};
+        }) : SANDBOX_POOLS[1];
+        const notes = [...SANDBOX_POOLS[3], ...customStudyNotes];
+        return [SANDBOX_POOLS[0], timeline, SANDBOX_POOLS[2], notes, SANDBOX_POOLS[4]];
+    }
+    function renderSandboxSpinner() {
+        const pools = getCombinedRingPools();
+        for (let i=0;i<5;i++) {
+            if (!pools[i] || !pools[i].length) continue;
+            currentSpinnerSelection[i] = ((currentSpinnerSelection[i] || 0) % pools[i].length);
+            const item = pools[i][currentSpinnerSelection[i]];
+            const title = document.getElementById(`reel${i}Title`);
+            const detail = document.getElementById(`reel${i}Detail`);
+            const meta = document.getElementById(`reel${i}Meta`);
+            if(title) title.textContent=item.title;
+            if(detail) detail.textContent=item.detail;
+            if(meta) meta.textContent=item.meta || "Study item • source review required";
+        }
+    }
+    function spinSingleReel(index) {
+        const pools=getCombinedRingPools(); if(!pools[index]?.length) return;
+        const reel=document.getElementById(`reel-${index}`); if(reel) reel.classList.add("spinning");
+        let ticks=0; const maxTicks=8+index*2;
+        const timer=setInterval(()=>{
+            currentSpinnerSelection[index]=Math.floor(Math.random()*pools[index].length);
+            renderSandboxSpinner(); ticks++;
+            if(ticks>=maxTicks){clearInterval(timer);if(reel)reel.classList.remove("spinning");}
+        },75);
+    }
+    function spinSandboxWheels(){ for(let i=0;i<5;i++) spinSingleReel(i); showToast("Exploring five linked study dimensions. Review sources before adopting conclusions."); }
+    function addStudyNoteToSpinner(){
+        const title=document.getElementById("studyNoteTitle").value.trim();
+        const detail=document.getElementById("studyNoteBody").value.trim();
+        const classification=document.getElementById("studyNoteClassification").value;
+        if(!title||!detail){showToast("Enter a title and study note first.");return;}
+        customStudyNotes.push({id:`NOTE-${Date.now()}`,title,detail,meta:`${classification} • USER-ADDED / UNVERIFIED`,createdAt:new Date().toISOString(),reviewStatus:"UNREVIEWED"});
+        document.getElementById("studyNoteTitle").value="";document.getElementById("studyNoteBody").value="";
+        currentSpinnerSelection[3]=getCombinedRingPools()[3].length-1;
+        saveAppState();renderSandboxSpinner();showToast("Study note added to Ring 4. It remains unreviewed.");
+    }
+    function promoteSpinToFirstSpot(){
+        const pools=getCombinedRingPools();
+        const record={id:`SPOT-${Date.now()}`,createdAt:new Date().toISOString(),items:pools.map((pool,i)=>{const item=pool[currentSpinnerSelection[i]%pool.length];return {ring:i+1,title:item.title,detail:item.detail,meta:item.meta||""};}),status:"STUDY_RECORD_UNVERIFIED",reviewNote:"Pinning preserves a research combination; it does not verify its claims."};
+        pinnedFirstSpotItems.unshift(record);saveAppState();renderFirstSpotBoard();showToast("Pinned as an unverified study record.");
+    }
+    function renderFirstSpotBoard(){
+        const board=document.getElementById("firstSpotBoard");const badge=document.getElementById("pinnedCountBadge");if(!board)return;
+        if(badge)badge.textContent=`${pinnedFirstSpotItems.length} pinned`;
+        if(!pinnedFirstSpotItems.length){board.innerHTML='<div class="text-stone-400 italic p-3 rounded bg-stone-900/70">No study combinations pinned yet. Spin the rings and pin a combination to preserve it here.</div>';return;}
+        board.innerHTML=pinnedFirstSpotItems.map((record,idx)=>`<div class="audit-row"><div class="flex justify-between gap-2"><strong class="text-amber-400">★ Study record ${pinnedFirstSpotItems.length-idx}</strong><button class="text-stone-400 hover:text-red-400" onclick="removePinnedItem(${idx})" aria-label="Remove pinned study record">✕</button></div><div class="text-[10px] text-stone-400 mt-1">${escapeHtml(new Date(record.createdAt).toLocaleString())} • ${escapeHtml(record.status)}</div>${record.items.map(it=>`<div class="mt-2"><strong class="text-stone-200">Ring ${it.ring}:</strong> ${escapeHtml(it.title)}<div class="text-stone-400">${escapeHtml(it.detail)}</div></div>`).join("")}<p class="text-amber-200 mt-2">${escapeHtml(record.reviewNote)}</p></div>`).join("");
+    }
+    function removePinnedItem(index){pinnedFirstSpotItems.splice(index,1);saveAppState();renderFirstSpotBoard();}
+    function renderBoundaryAudit(){
+        const list=document.getElementById("boundaryAuditList");if(!list)return;
+        const active=Object.values(boundaryAuditFlags).filter(Boolean).length;
+        document.getElementById("auditCount").textContent=BOUNDARY_AUDIT_ITEMS.length;
+        document.getElementById("auditActiveCount").textContent=active;
+        list.innerHTML=BOUNDARY_AUDIT_ITEMS.map(item=>`<div class="audit-row"><div class="flex items-start gap-3"><input type="checkbox" ${boundaryAuditFlags[item.id]?'checked':''} onchange="setBoundaryAuditFlag('${item.id}',this.checked)" aria-label="Mark ${escapeHtml(item.title)} for follow-up"><div><strong class="text-amber-300">${escapeHtml(item.title)}</strong>${item.era?`<div class="text-[10px] text-stone-500">${escapeHtml(item.era)}</div>`:''}<p class="text-xs text-stone-300 mt-1">${escapeHtml(item.detail)}</p>${item.remedy?`<p class="text-xs text-emerald-300 mt-2"><strong>Research trail:</strong> ${escapeHtml(item.remedy)}</p>`:''}<div class="text-[10px] text-stone-500 mt-2">${boundaryAuditFlags[item.id]?'FLAGGED FOR REVIEW':'NOT FLAGGED'}</div></div></div></div>`).join("");
+    }
+    function setBoundaryAuditFlag(id,value){boundaryAuditFlags[id]=value;saveAppState();renderBoundaryAudit();}
+
+    /* =========================================================================
+       14. BOOTSTRAP ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+        loadAppState();
+        ensureStructuredRecords();
+        saveAppState();
+        initBM();
+        renderLedger();
+        renderSynthesisEngine();
+        renderSandboxSpinner();
+        renderFirstSpotBoard();
+        renderBoundaryAudit();
+        fetchLiveVerse();
+    };
+</script>
+</body>
+</html>

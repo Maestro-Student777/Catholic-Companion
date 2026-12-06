@@ -1,6 +1,6 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-05T16:33:05+00:00",
+  "updated_utc": "2026-12-06T16:33:40+00:00",
   "days": [
     {
       "date": "2026-11-27",
@@ -46,6 +46,11 @@
       "date": "2026-12-05",
       "title": "Saturday of the First Week of Advent",
       "url": "https://bible.usccb.org/bible/readings/120526.cfm"
+    },
+    {
+      "date": "2026-12-06",
+      "title": "Second Sunday of Advent",
+      "url": "https://bible.usccb.org/bible/readings/120626.cfm"
     }
   ]
 }

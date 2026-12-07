@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-06T16:33:40+00:00",
+  "updated_utc": "2026-12-07T20:58:42+00:00",
   "days": [
-    {
-      "date": "2026-11-27",
-      "title": "Friday of the Thirty-fourth Week in Ordinary Time",
-      "url": "https://bible.usccb.org/bible/readings/112726.cfm"
-    },
     {
       "date": "2026-11-28",
       "title": "Saturday of the Thirty-fourth Week in Ordinary Time",
@@ -51,6 +46,11 @@
       "date": "2026-12-06",
       "title": "Second Sunday of Advent",
       "url": "https://bible.usccb.org/bible/readings/120626.cfm"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Memorial of Saint Ambrose, Bishop and Doctor of the Church",
+      "url": "https://bible.usccb.org/bible/readings/120726.cfm"
     }
   ]
 }

@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-07T20:58:42+00:00",
+  "updated_utc": "2026-12-08T19:43:44+00:00",
   "days": [
-    {
-      "date": "2026-11-28",
-      "title": "Saturday of the Thirty-fourth Week in Ordinary Time",
-      "url": "https://bible.usccb.org/bible/readings/112826.cfm"
-    },
     {
       "date": "2026-11-29",
       "title": "First Sunday of Advent",
@@ -51,6 +46,11 @@
       "date": "2026-12-07",
       "title": "Memorial of Saint Ambrose, Bishop and Doctor of the Church",
       "url": "https://bible.usccb.org/bible/readings/120726.cfm"
+    },
+    {
+      "date": "2026-12-08",
+      "title": "Solemnity of the Immaculate Conception of the Blessed Virgin Mary",
+      "url": "https://bible.usccb.org/bible/readings/120826.cfm"
     }
   ]
 }

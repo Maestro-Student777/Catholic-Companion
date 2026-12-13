@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-12T23:19:45+00:00",
+  "updated_utc": "2026-12-13T23:04:14+00:00",
   "days": [
-    {
-      "date": "2026-12-03",
-      "title": "Memorial of Saint Francis Xavier, Priest",
-      "url": "https://bible.usccb.org/bible/readings/120326.cfm"
-    },
     {
       "date": "2026-12-04",
       "title": "Friday of the First Week of Advent",
@@ -51,6 +46,11 @@
       "date": "2026-12-12",
       "title": "Feast of Our Lady of Guadalupe",
       "url": "https://bible.usccb.org/bible/readings/121226.cfm"
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Third Sunday of Advent",
+      "url": "https://bible.usccb.org/bible/readings/121326.cfm"
     }
   ]
 }

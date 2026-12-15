@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-15T03:59:51+00:00",
+  "updated_utc": "2026-12-15T08:51:08+00:00",
   "days": [
-    {
-      "date": "2026-12-05",
-      "title": "Saturday of the First Week of Advent",
-      "url": "https://bible.usccb.org/bible/readings/120526.cfm"
-    },
     {
       "date": "2026-12-06",
       "title": "Second Sunday of Advent",
@@ -51,6 +46,11 @@
       "date": "2026-12-14",
       "title": "Memorial of Saint John of the Cross, Priest and Doctor of the Church",
       "url": "https://bible.usccb.org/bible/readings/121426.cfm"
+    },
+    {
+      "date": "2026-12-15",
+      "title": "Tuesday of the Third Week of Advent",
+      "url": "https://bible.usccb.org/bible/readings/121526.cfm"
     }
   ]
 }

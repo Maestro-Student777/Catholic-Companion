@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-15T08:51:08+00:00",
+  "updated_utc": "2026-12-16T05:09:45+00:00",
   "days": [
-    {
-      "date": "2026-12-06",
-      "title": "Second Sunday of Advent",
-      "url": "https://bible.usccb.org/bible/readings/120626.cfm"
-    },
     {
       "date": "2026-12-07",
       "title": "Memorial of Saint Ambrose, Bishop and Doctor of the Church",
@@ -51,6 +46,11 @@
       "date": "2026-12-15",
       "title": "Tuesday of the Third Week of Advent",
       "url": "https://bible.usccb.org/bible/readings/121526.cfm"
+    },
+    {
+      "date": "2026-12-16",
+      "title": "Wednesday of the Third Week of Advent",
+      "url": "https://bible.usccb.org/bible/readings/121626.cfm"
     }
   ]
 }

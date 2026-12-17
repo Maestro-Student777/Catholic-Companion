@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-16T05:09:45+00:00",
+  "updated_utc": "2026-12-17T14:35:09+00:00",
   "days": [
-    {
-      "date": "2026-12-07",
-      "title": "Memorial of Saint Ambrose, Bishop and Doctor of the Church",
-      "url": "https://bible.usccb.org/bible/readings/120726.cfm"
-    },
     {
       "date": "2026-12-08",
       "title": "Solemnity of the Immaculate Conception of the Blessed Virgin Mary",
@@ -51,6 +46,11 @@
       "date": "2026-12-16",
       "title": "Wednesday of the Third Week of Advent",
       "url": "https://bible.usccb.org/bible/readings/121626.cfm"
+    },
+    {
+      "date": "2026-12-17",
+      "title": "Thursday of the Third Week of Advent",
+      "url": "https://bible.usccb.org/bible/readings/121726.cfm"
     }
   ]
 }

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101016">
+<title>The Holy Rosary — Interactive Prayer Companion</title>
+<style>
+:root{--bg:#0d0d13;--panel:rgba(25,24,31,.88);--panel2:#211f28;--gold:#d7b879;--gold2:#f1d9a2;--ink:#f4eee3;--muted:#aaa3a0;--line:rgba(231,204,153,.2);--accent:#b99151}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 50% 42%,#29232a 0%,#15141b 45%,#0b0b10 100%)}
+button,select{font:inherit}button{color:inherit;cursor:pointer}
+#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;position:relative;isolation:isolate}
+header{z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(12px,3vw,34px);border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(8,8,12,.9),rgba(8,8,12,.5));backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brandmark{width:39px;height:39px;border:1px solid #b99b62;border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:22px;box-shadow:0 0 22px #c69d4a22}
+.brand h1{font:600 17px/1.1 Georgia,serif;letter-spacing:.08em;margin:0;color:#f1dfbb}.brand p{margin:4px 0 0;font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:#a9a09a}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.btn,.select{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:10px;padding:9px 12px;color:#e9dfce;font-size:12px;transition:.2s}
+.btn:hover,.select:hover{border-color:#c9a76a;background:#c9a76a18}.btn.primary{background:linear-gradient(135deg,#b38b4c,#806039);border-color:#d5b779;color:#160f08;font-weight:700}.btn.active{background:#b38b4c25;border-color:#c9a76a;color:#f4dca9}
+main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;position:relative}
+#stage{position:relative;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+#stage.dragging{cursor:grabbing}#scene{width:100%;height:100%;display:block;outline:none}
+.scene-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(4,4,8,.38) 100%)}
+.scene-label{position:absolute;left:24px;top:22px;pointer-events:none}.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}.scene-label h2{font:400 clamp(23px,3vw,36px)/1.1 Georgia,serif;margin:0;color:#f4e8d0}.scene-label p{font-size:12px;color:#b8aea2;margin:8px 0 0}
+.hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);padding:8px 13px;border:1px solid #ffffff18;border-radius:99px;background:#100f16a8;color:#c7bcae;font-size:11px;white-space:nowrap;pointer-events:none;backdrop-filter:blur(10px)}
+.zoom-controls{position:absolute;right:18px;bottom:18px;display:flex;gap:6px}.zoom-controls button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#17151dcc;color:var(--gold2);font-size:19px}
+aside{z-index:3;overflow:auto;border-left:1px solid var(--line);background:linear-gradient(180deg,rgba(25,24,31,.95),rgba(15,15,21,.97));backdrop-filter:blur(20px);padding:20px 18px 24px;scrollbar-width:thin;scrollbar-color:#6f5b3b transparent}
+.panel-kicker{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 9px}.panel-title{font:400 25px/1.1 Georgia,serif;margin:0 0 7px;color:#f1e4ce}.subtle{font-size:12px;line-height:1.55;color:var(--muted);margin:0}
+.rule{height:1px;background:var(--line);margin:17px 0}
+.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#c8bca9;margin-bottom:8px}.progress-track{height:4px;background:#ffffff12;border-radius:5px;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#9b743e,#f0d59a);transition:width .25s}
+.step-row{display:flex;gap:8px;align-items:center;margin-top:11px}.step-dot{width:8px;height:8px;border-radius:50%;background:#75664f}.step-dot.done{background:#e4c483;box-shadow:0 0 9px #e4c48388}
+.mystery-select{width:100%;margin-top:8px;background:#191820;color:#eee3d2}
+.prayer-card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#29242a,#191820);padding:15px;margin-top:14px;min-height:170px}
+.prayer-meta{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}.prayer-card h3{font:400 19px Georgia,serif;margin:0 0 9px}.prayer-card p{font:14px/1.65 Georgia,serif;color:#e2d8c9;margin:0;white-space:pre-line}
+.prayer-actions{display:flex;gap:8px;margin-top:12px}.prayer-actions .btn{flex:1}
+.quick-prayers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.quick-prayers button{padding:9px 8px;text-align:left;font-size:11px;border-radius:9px;border:1px solid #ffffff12;background:#ffffff06;color:#d9cdbb}
+.quick-prayers button:hover{border-color:var(--line);background:#b38b4c15}
+footer{z-index:4;border-top:1px solid var(--line);background:#0b0b10d9;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:#928b84}
+.footer-left,.footer-right{display:flex;align-items:center;gap:12px}.status{display:flex;align-items:center;gap:6px}.status:before{content:"";width:6px;height:6px;border-radius:50%;background:#b6a16d}
+.modal-backdrop{position:fixed;inset:0;z-index:20;background:#050509bb;display:none;place-items:center;padding:18px}.modal-backdrop.show{display:grid}.modal{width:min(520px,100%);max-height:85dvh;overflow:auto;background:#1c1a22;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 24px 80px #0009}.modal h2{font:400 26px Georgia,serif;margin:0 0 10px}.modal p{color:#c8beb1;font:14px/1.65 Georgia,serif}.modal .close{float:right}
+@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) auto}#stage{min-height:280px}aside{max-height:43dvh;border-left:0;border-top:1px solid var(--line);padding:14px 16px 18px}.scene-label{left:16px;top:14px}.scene-label h2{font-size:24px}.scene-label p{font-size:10px}.hint{bottom:12px;font-size:10px}.zoom-controls{right:12px;bottom:12px}header{padding:10px 12px}.brandmark{width:34px;height:34px}.brand h1{font-size:14px}.brand p{font-size:8px}.header-actions .btn{padding:8px 9px;font-size:10px}.header-actions .hide-mobile{display:none}footer{padding:7px 11px}.footer-right{display:none}}
+@media(max-height:700px) and (min-width:801px){aside{padding:14px}.rule{margin:11px 0}.prayer-card{min-height:130px;padding:12px}.prayer-card p{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand"><div class="brandmark">✠</div><div><h1>THE HOLY ROSARY</h1><p>A contemplative prayer companion</p></div></div>
+  <div class="header-actions">
+    <select id="mystery" class="select" aria-label="Choose mysteries">
+      <option value="joyful">Joyful Mysteries</option><option value="luminous">Luminous Mysteries</option><option value="sorrowful">Sorrowful Mysteries</option><option value="glorious">Glorious Mysteries</option>
+    </select>
+    <button class="btn hide-mobile" id="soundBtn" title="Toggle sound">♪ Sound off</button>
+    <button class="btn" id="centerBtn" title="Reset camera">◎ Center</button>
+    <button class="btn" id="helpBtn">Guide</button>
+  </div>
+</header>
+<main>
+<section id="stage" aria-label="Interactive three-dimensional rosary">
+  <canvas id="scene"></canvas><div class="scene-vignette"></div>
+  <div class="scene-label"><div class="eyebrow" id="sceneEyebrow">A meditation on the life of Christ</div><h2 id="sceneMystery">The Joyful Mysteries</h2><p id="sceneSub">Five decades · Twenty beads per decade</p></div>
+  <div class="hint" id="hint">Drag to turn · Scroll or pinch to zoom · Select a bead to pray</div>
+  <div class="zoom-controls"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button></div>
+</section>
+<aside>
+  <div class="panel-kicker">Your prayer</div>
+  <h2 class="panel-title" id="currentTitle">Begin with the Sign of the Cross</h2>
+  <p class="subtle" id="currentDesc">Move through the beads in order. Select a bead to open its prayer and mark your progress.</p>
+  <div class="rule"></div>
+  <div class="progress-head"><span>Rosary progress</span><strong id="progressText">0 of 59</strong></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="step-row"><span class="step-dot" id="dot1"></span><span class="subtle" id="progressCaption">The opening prayers</span></div>
+  <div class="rule"></div>
+  <div class="panel-kicker">Current meditation</div>
+  <div class="prayer-card" aria-live="polite">
+    <div class="prayer-meta" id="prayerMeta">Opening prayer</div>
+    <h3 id="prayerTitle">Sign of the Cross</h3>
+    <p id="prayerText">In the name of the Father, and of the Son, and of the Holy Spirit. Amen.</p>
+  </div>
+  <div class="prayer-actions"><button class="btn" id="prevBtn">← Previous</button><button class="btn primary" id="nextBtn">Next prayer →</button></div>
+  <div class="rule"></div>
+  <div class="panel-kicker">Prayer library</div>
+  <div class="quick-prayers">
+    <button data-prayer="apostles">Apostles’ Creed</button><button data-prayer="ourfather">Our Father</button><button data-prayer="hailmary">Hail Mary</button><button data-prayer="glory">Glory Be</button><button data-prayer="fatima">Fatima Prayer</button><button data-prayer="hailholy">Hail, Holy Queen</button>
+  </div>
+</aside>
+</main>
+<footer><div class="footer-left"><span class="status">3D rosary ready</span><span>Prayer progress is kept in this session</span></div><div class="footer-right"><span>Drag · Zoom · Select</span><span>Ad majorem Dei gloriam</span></div></footer>
+</div>
+<div class="modal-backdrop" id="modal"><div class="modal"><button class="btn close" id="closeModal">Close ✕</button><div class="panel-kicker">How to pray</div><h2>A guide to the Holy Rosary</h2><p>The Rosary is a Scripture-rooted meditation on the life of Jesus Christ with the Blessed Virgin Mary. Begin with the Sign of the Cross and the Apostles’ Creed, then pray the Our Father, three Hail Marys, and the Glory Be. For each decade, announce the mystery, pray the Our Father, ten Hail Marys, and the Glory Be. The Fatima Prayer may be added after each decade. Conclude with the Hail, Holy Queen and the Sign of the Cross.</p><p><strong>Using the rosary:</strong> Drag the scene to rotate it. Use the + and − controls, mouse wheel, or pinch gesture to zoom. Select a bead to display its prayer. The highlighted bead marks your place; use Next prayer to continue in sequence.</p><p class="subtle">The displayed prayers follow a commonly used form. Local customs and approved translations may vary.</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const prayers={
+ sign:{title:"Sign of the Cross",meta:"Opening prayer",text:"In the name of the Father, and of the Son, and of the Holy Spirit. Amen."},
+ apostles:{title:"Apostles’ Creed",meta:"Opening prayer",text:"I believe in God, the Father almighty, Creator of heaven and earth, and in Jesus Christ, his only Son, our Lord, who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died and was buried; he descended into hell; on the third day he rose again from the dead; he ascended into heaven, and is seated at the right hand of God the Father almighty; from there he will come to judge the living and the dead. I believe in the Holy Spirit, the holy catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and life everlasting. Amen."},
+ ourfather:{title:"Our Father",meta:"The Lord’s Prayer",text:"Our Father, who art in heaven, hallowed be thy name; thy kingdom come; thy will be done on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen."},
+ hailmary:{title:"Hail Mary",meta:"The Angelic Salutation",text:"Hail Mary, full of grace, the Lord is with thee. Blessed art thou among women, and blessed is the fruit of thy womb, Jesus. Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen."},
+ glory:{title:"Glory Be",meta:"Doxology",text:"Glory be to the Father, and to the Son, and to the Holy Spirit, as it was in the beginning, is now, and ever shall be, world without end. Amen."},
+ fatima:{title:"Fatima Prayer",meta:"Optional decade prayer",text:"O my Jesus, forgive us our sins, save us from the fires of hell; lead all souls to Heaven, especially those who have most need of thy mercy."},
+ hailholy:{title:"Hail, Holy Queen",meta:"Concluding prayer",text:"Hail, Holy Queen, Mother of mercy, our life, our sweetness, and our hope. To thee do we cry, poor banished children of Eve. To thee do we send up our sighs, mourning and weeping in this valley of tears. Turn then, most gracious advocate, thine eyes of mercy toward us, and after this our exile show unto us the blessed fruit of thy womb, Jesus. O clement, O loving, O sweet Virgin Mary. Pray for us, O holy Mother of God, that we may be made worthy of the promises of Christ."}
+};
+const mysteries={
+ joyful:{name:"The Joyful Mysteries",days:"Monday & Saturday",items:["The Annunciation","The Visitation","The Nativity","The Presentation","The Finding of Jesus in the Temple"]},
+ luminous:{name:"The Luminous Mysteries",days:"Thursday",items:["The Baptism of Jesus","The Wedding at Cana","The Proclamation of the Kingdom","The Transfiguration","The Institution of the Eucharist"]},
+ sorrowful:{name:"The Sorrowful Mysteries",days:"Tuesday & Friday",items:["The Agony in the Garden","The Scourging at the Pillar","The Crowning with Thorns","The Carrying of the Cross","The Crucifixion"]},
+ glorious:{name:"The Glorious Mysteries",days:"Wednesday & Sunday",items:["The Resurrection","The Ascension","The Descent of the Holy Spirit","The Assumption of Mary","The Coronation of Mary"]}
+};
+let steps=[],index=0,selected=null,sound=false,audioCtx=null;
+function buildSteps(){
+ const m=mysteries[$("mystery").value];steps=[{key:"sign",label:"Sign of the Cross",meta:"Opening prayer"},{key:"apostles",label:"Apostles’ Creed",meta:"Opening prayer"},{key:"ourfather",label:"Our Father",meta:"Opening prayers"}];
+ for(let i=0;i<3;i++)steps.push({key:"hailmary",label:"Hail Mary",meta:"Opening prayer · "+(i+1)+" of 3"});
+ steps.push({key:"glory",label:"Glory Be",meta:"Opening prayers"});
+ m.items.forEach((name,d)=>{steps.push({key:"ourfather",label:"Our Father",meta:"Decade "+(d+1)+" · "+name,mystery:name,decade:d,kind:"decade-start"});for(let b=1;b<=10;b++)steps.push({key:"hailmary",label:"Hail Mary",meta:"Decade "+(d+1)+" · Bead "+b,mystery:name,decade:d,bead:b,kind:"bead"});steps.push({key:"glory",label:"Glory Be",meta:"Decade "+(d+1)+" · Doxology",mystery:name,decade:d,kind:"decade-end"});steps.push({key:"fatima",label:"Fatima Prayer",meta:"Optional prayer · Decade "+(d+1),mystery:name,decade:d,kind:"optional"});});
+ steps.push({key:"hailholy",label:"Hail, Holy Queen",meta:"Concluding prayer"});
+ steps.push({key:"sign",label:"Sign of the Cross",meta:"Concluding prayer"});
+ $("sceneMystery").textContent=m.name;$("sceneSub").textContent=m.days+" · Five decades · 50 Hail Mary beads";index=0;renderPrayer();buildRosary();
+}
+function renderPrayer(){
+ const s=steps[index]||steps[0],p=prayers[s.key];$("currentTitle").textContent=s.mystery||s.label;$("currentDesc").textContent=s.mystery?"Contemplate this mystery while praying the decade.":s.meta;
+ $("prayerMeta").textContent=s.meta;$("prayerTitle").textContent=p.title;$("prayerText").textContent=p.text;
+ $("progressText").textContent=(index+1)+" of "+steps.length;$("progressFill").style.width=((index+1)/steps.length*100)+"%";
+ $("progressCaption").textContent=s.mystery?s.mystery:"The opening and concluding prayers";
+ $("prevBtn").disabled=index===0;$("prevBtn").style.opacity=index===0?".4":"1";$("nextBtn").textContent=index===steps.length-1?"Begin again ↻":"Next prayer →";
+ if(s.kind==="bead"){selected=s.decade*10+s.bead-1;highlightBead(selected)}else if(s.kind==="decade-start"||s.kind==="decade-end"){$("sceneEyebrow").textContent="Meditation "+(s.decade+1)+" of 5"}else $("sceneEyebrow").textContent="A meditation on the life of Christ";
+}
+function go(n){index=Math.max(0,Math.min(steps.length-1,n));renderPrayer();if(sound)chime()}
+function chime(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=660;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.055,audioCtx.currentTime+.025);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.55);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.56)}catch(e){}}
+$("nextBtn").onclick=()=>{if(index===steps.length-1)go(0);else go(index+1)};$("prevBtn").onclick=()=>go(index-1);
+$("mystery").onchange=buildSteps;
+document.querySelectorAll("[data-prayer]").forEach(b=>b.onclick=()=>{const key=b.dataset.prayer;const s=steps.findIndex(x=>x.key===key);if(s>=0)go(s);else{$("prayerMeta").textContent="Prayer library";$("prayerTitle").textContent=prayers[key].title;$("prayerText").textContent=prayers[key].text}});
+$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"♫ Sound on":"♪ Sound off";$("soundBtn").classList.toggle("active",sound);if(sound)chime()};
+$("helpBtn").onclick=()=>$("modal").classList.add("show");$("closeModal").onclick=()=>$("modal").classList.remove("show");$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("show")};
+
+// Three.js scene: tactile rosary built from individual polished beads, curved cord, medal and crucifix.
+const canvas=$("scene"),stage=$("stage");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x14121a,.035);
+const camera=new THREE.PerspectiveCamera(38,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(0,0,12);
+scene.add(new THREE.HemisphereLight(0xffe9cb,0x191624,1.15));
+const key=new THREE.DirectionalLight(0xffe1ad,3.1);key.position.set(-4,6,7);scene.add(key);
+const fill=new THREE.PointLight(0x8c9cc7,1.6,18);fill.position.set(5,1,4);scene.add(fill);
+const rim=new THREE.PointLight(0xd5a65d,2.3,16);rim.position.set(-1,-5,-3);scene.add(rim);
+const rosary=new THREE.Group();scene.add(rosary);const beadMeshes=[],clickables=[];
+const matPearl=new THREE.MeshPhysicalMaterial({color:0xe7d7bd,metalness:.13,roughness:.19,clearcoat:1,clearcoatRoughness:.12});
+const matGold=new THREE.MeshStandardMaterial({color:0xc39b55,metalness:.88,roughness:.24});
+const matCord=new THREE.MeshStandardMaterial({color:0x5e4930,metalness:.35,roughness:.48});
+const matMedal=new THREE.MeshPhysicalMaterial({color:0xb18b4c,metalness:.9,roughness:.2,clearcoat:.7});
+const sphereGeo=new THREE.SphereGeometry(1,28,22);
+function bead(pos,r=.105,kind="hail",n=0){const mesh=new THREE.Mesh(sphereGeo,kind==="large"?new THREE.MeshPhysicalMaterial({color:0xe8d4ad,metalness:.2,roughness:.16,clearcoat:1}):matPearl);mesh.position.copy(pos);mesh.scale.setScalar(r);mesh.userData={beadIndex:n,kind};rosary.add(mesh);beadMeshes.push(mesh);clickables.push(mesh);const ring=new THREE.Mesh(new THREE.TorusGeometry(r*.24,.012,8,18),matGold);ring.position.copy(pos);ring.scale.setScalar(1);ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),pos.clone().normalize());rosary.add(ring);return mesh}
+function tube(points,r,material){const curve=new THREE.CatmullRomCurve3(points);const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(100,points.length*8),r,8,false),material);rosary.add(mesh);return mesh}
+const loopPts=[];const N=180;for(let i=0;i<=N;i++){const a=i/N*Math.PI*2;loopPts.push(new THREE.Vector3(2.25*Math.sin(a),2.45*Math.cos(a)+.25,.05*Math.sin(2*a)))}tube(loopPts,.025,matCord);
+// beads distributed around the loop, with slightly larger Our Father beads.
+let beadNo=0;for(let i=0;i<55;i++){const a=i/55*Math.PI*2;const p=new THREE.Vector3(2.25*Math.sin(a),2.45*Math.cos(a)+.25,.08*Math.sin(2*a));const decadePos=i%11===0;bead(p,decadePos?.15:.105,decadePos?"large":"hail",beadNo++);}
+// Tail from loop bottom toward centerpiece and crucifix
+const tail=[new THREE.Vector3(0,-2.18,0),new THREE.Vector3(0,-2.65,.02),new THREE.Vector3(0,-3.1,.04),new THREE.Vector3(0,-3.55,.05),new THREE.Vector3(0,-4.0,.06)];
+tube(tail,.025,matCord);
+for(let i=0;i<3;i++)bead(new THREE.Vector3(0,-2.48-i*.31,.02),i===0?.145:.105,i===0?"large":"tail",50+i);
+function medal(y){const group=new THREE.Group();group.position.set(0,y,.06);const disc=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.075,48),matMedal);disc.rotation.x=Math.PI/2;group.add(disc);const inner=new THREE.Mesh(new THREE.TorusGeometry(.18,.018,10,48),matGold);group.add(inner);const cross=new THREE.Group();const v=new THREE.Mesh(new THREE.BoxGeometry(.045,.23,.045),matGold),h=new THREE.Mesh(new THREE.BoxGeometry(.16,.045,.045),matGold);cross.add(v,h);cross.position.z=.06;group.add(cross);rosary.add(group);return group}medal(-3.42);
+// Crucifix, constructed with rounded gold edges and dark inset detail.
+const crucifix=new THREE.Group();crucifix.position.set(0,-4.35,.08);rosary.add(crucifix);
+function roundedBar(w,h,d,y){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),matGold);m.position.y=y;crucifix.add(m);const edge=new THREE.Mesh(new THREE.BoxGeometry(w*.8,h*.92,d*1.1),new THREE.MeshStandardMaterial({color:0x342a20,metalness:.5,roughness:.45}));edge.position.set(0,y,.035);crucifix.add(edge)}
+roundedBar(.19,.78,.12,-.05);roundedBar(.57,.15,.12,.12);
+const corpus=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),new THREE.MeshStandardMaterial({color:0xb9a27c,metalness:.25,roughness:.5}));body.scale.set(.7,1.8,.55);body.position.y=.02;corpus.add(body);const arms=new THREE.Mesh(new THREE.BoxGeometry(.38,.045,.05),new THREE.MeshStandardMaterial({color:0xb9a27c,metalness:.25,roughness:.5}));arms.position.y=.12;corpus.add(arms);corpus.position.z=.12;crucifix.add(corpus);
+const crossTop=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),matGold);crossTop.position.y=.48;crucifix.add(crossTop);
+const halo=new THREE.Mesh(new THREE.TorusGeometry(3.05,.008,8,120),new THREE.MeshBasicMaterial({color:0xc9a96a,transparent:true,opacity:.22}));halo.position.z=-.7;rosary.add(halo);
+const floorGlow=new THREE.Mesh(new THREE.CircleGeometry(3.9,80),new THREE.MeshBasicMaterial({color:0x8b6b3c,transparent:true,opacity:.035,side:THREE.DoubleSide}));floorGlow.position.z=-1.5;rosary.add(floorGlow);
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let dragging=false,lastX=0,lastY=0,rotX=0,rotY=0,targetX=0,targetY=0,zoom=12,downAt=0;
+function highlightBead(n){beadMeshes.forEach((m,i)=>{const active=i===n;m.material=active?new THREE.MeshPhysicalMaterial({color:0xffd987,metalness:.3,roughness:.12,emissive:0x6b3c08,emissiveIntensity:.42,clearcoat:1}):(m.userData.kind==="large"?new THREE.MeshPhysicalMaterial({color:0xe8d4ad,metalness:.2,roughness:.16,clearcoat:1}):matPearl)});selected=n}
+function pointerDown(e){dragging=true;stage.classList.add("dragging");lastX=e.clientX;lastY=e.clientY;downAt=performance.now();stage.setPointerCapture?.(e.pointerId)}
+function pointerMove(e){if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;targetY+=dx*.006;targetX+=dy*.005;targetX=Math.max(-.8,Math.min(.8,targetX));lastX=e.clientX;lastY=e.clientY}
+function pointerUp(e){if(!dragging)return;dragging=false;stage.classList.remove("dragging");if(performance.now()-downAt<240){const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(clickables,false);if(hits.length){const n=hits[0].object.userData.beadIndex;if(n<55){const d=Math.floor(n/11),b=n%11;if(b>0){const step=steps.findIndex(s=>s.kind==="bead"&&s.decade===d&&s.bead===b);if(step>=0)go(step)}else{const step=steps.findIndex(s=>s.kind==="decade-start"&&s.decade===d);if(step>=0)go(step)}}else{const step=steps.findIndex(s=>s.kind==="decade-start");if(step>=0)go(step)}}}}
+stage.addEventListener("pointerdown",pointerDown);stage.addEventListener("pointermove",pointerMove);stage.addEventListener("pointerup",pointerUp);stage.addEventListener("pointercancel",()=>{dragging=false;stage.classList.remove("dragging")});
+function setZoom(v){zoom=Math.max(7,Math.min(18,v));}
+stage.addEventListener("wheel",e=>{e.preventDefault();setZoom(zoom+Math.sign(e.deltaY)*.7)},{passive:false});
+let pinchStart=null;stage.addEventListener("touchstart",e=>{if(e.touches.length===2)pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});stage.addEventListener("touchmove",e=>{if(e.touches.length===2&&pinchStart){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(zoom+(pinchStart-d)*.018);pinchStart=d}},{passive:true});stage.addEventListener("touchend",()=>pinchStart=null);
+$("zoomIn").onclick=()=>setZoom(zoom-.9);$("zoomOut").onclick=()=>setZoom(zoom+.9);$("centerBtn").onclick=()=>{targetX=0;targetY=0;setZoom(12)};
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);
+function animate(){requestAnimationFrame(animate);rotX+=(targetX-rotX)*.08;rotY+=(targetY-rotY)*.08;rosary.rotation.x=rotX;rosary.rotation.y=rotY;camera.position.z+=(zoom-camera.position.z)*.1;rosary.rotation.z=Math.sin(performance.now()*.00025)*.012;renderer.render(scene,camera)}animate();
+buildSteps();
+})();
+</script>
+</body></html>

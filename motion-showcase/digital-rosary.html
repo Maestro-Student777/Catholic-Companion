@@ -1,185 +1,1944 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101016">
-<title>The Holy Rosary — Interactive Prayer Companion</title>
-<style>
-:root{--bg:#0d0d13;--panel:rgba(25,24,31,.88);--panel2:#211f28;--gold:#d7b879;--gold2:#f1d9a2;--ink:#f4eee3;--muted:#aaa3a0;--line:rgba(231,204,153,.2);--accent:#b99151}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-body{background:radial-gradient(ellipse at 50% 42%,#29232a 0%,#15141b 45%,#0b0b10 100%)}
-button,select{font:inherit}button{color:inherit;cursor:pointer}
-#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;position:relative;isolation:isolate}
-header{z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(12px,3vw,34px);border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(8,8,12,.9),rgba(8,8,12,.5));backdrop-filter:blur(18px)}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}.brandmark{width:39px;height:39px;border:1px solid #b99b62;border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:22px;box-shadow:0 0 22px #c69d4a22}
-.brand h1{font:600 17px/1.1 Georgia,serif;letter-spacing:.08em;margin:0;color:#f1dfbb}.brand p{margin:4px 0 0;font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:#a9a09a}
-.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.btn,.select{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:10px;padding:9px 12px;color:#e9dfce;font-size:12px;transition:.2s}
-.btn:hover,.select:hover{border-color:#c9a76a;background:#c9a76a18}.btn.primary{background:linear-gradient(135deg,#b38b4c,#806039);border-color:#d5b779;color:#160f08;font-weight:700}.btn.active{background:#b38b4c25;border-color:#c9a76a;color:#f4dca9}
-main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;position:relative}
-#stage{position:relative;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
-#stage.dragging{cursor:grabbing}#scene{width:100%;height:100%;display:block;outline:none}
-.scene-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(4,4,8,.38) 100%)}
-.scene-label{position:absolute;left:24px;top:22px;pointer-events:none}.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}.scene-label h2{font:400 clamp(23px,3vw,36px)/1.1 Georgia,serif;margin:0;color:#f4e8d0}.scene-label p{font-size:12px;color:#b8aea2;margin:8px 0 0}
-.hint{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);padding:8px 13px;border:1px solid #ffffff18;border-radius:99px;background:#100f16a8;color:#c7bcae;font-size:11px;white-space:nowrap;pointer-events:none;backdrop-filter:blur(10px)}
-.zoom-controls{position:absolute;right:18px;bottom:18px;display:flex;gap:6px}.zoom-controls button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#17151dcc;color:var(--gold2);font-size:19px}
-aside{z-index:3;overflow:auto;border-left:1px solid var(--line);background:linear-gradient(180deg,rgba(25,24,31,.95),rgba(15,15,21,.97));backdrop-filter:blur(20px);padding:20px 18px 24px;scrollbar-width:thin;scrollbar-color:#6f5b3b transparent}
-.panel-kicker{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 9px}.panel-title{font:400 25px/1.1 Georgia,serif;margin:0 0 7px;color:#f1e4ce}.subtle{font-size:12px;line-height:1.55;color:var(--muted);margin:0}
-.rule{height:1px;background:var(--line);margin:17px 0}
-.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#c8bca9;margin-bottom:8px}.progress-track{height:4px;background:#ffffff12;border-radius:5px;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#9b743e,#f0d59a);transition:width .25s}
-.step-row{display:flex;gap:8px;align-items:center;margin-top:11px}.step-dot{width:8px;height:8px;border-radius:50%;background:#75664f}.step-dot.done{background:#e4c483;box-shadow:0 0 9px #e4c48388}
-.mystery-select{width:100%;margin-top:8px;background:#191820;color:#eee3d2}
-.prayer-card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#29242a,#191820);padding:15px;margin-top:14px;min-height:170px}
-.prayer-meta{font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}.prayer-card h3{font:400 19px Georgia,serif;margin:0 0 9px}.prayer-card p{font:14px/1.65 Georgia,serif;color:#e2d8c9;margin:0;white-space:pre-line}
-.prayer-actions{display:flex;gap:8px;margin-top:12px}.prayer-actions .btn{flex:1}
-.quick-prayers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.quick-prayers button{padding:9px 8px;text-align:left;font-size:11px;border-radius:9px;border:1px solid #ffffff12;background:#ffffff06;color:#d9cdbb}
-.quick-prayers button:hover{border-color:var(--line);background:#b38b4c15}
-footer{z-index:4;border-top:1px solid var(--line);background:#0b0b10d9;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:#928b84}
-.footer-left,.footer-right{display:flex;align-items:center;gap:12px}.status{display:flex;align-items:center;gap:6px}.status:before{content:"";width:6px;height:6px;border-radius:50%;background:#b6a16d}
-.modal-backdrop{position:fixed;inset:0;z-index:20;background:#050509bb;display:none;place-items:center;padding:18px}.modal-backdrop.show{display:grid}.modal{width:min(520px,100%);max-height:85dvh;overflow:auto;background:#1c1a22;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 24px 80px #0009}.modal h2{font:400 26px Georgia,serif;margin:0 0 10px}.modal p{color:#c8beb1;font:14px/1.65 Georgia,serif}.modal .close{float:right}
-@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) auto}#stage{min-height:280px}aside{max-height:43dvh;border-left:0;border-top:1px solid var(--line);padding:14px 16px 18px}.scene-label{left:16px;top:14px}.scene-label h2{font-size:24px}.scene-label p{font-size:10px}.hint{bottom:12px;font-size:10px}.zoom-controls{right:12px;bottom:12px}header{padding:10px 12px}.brandmark{width:34px;height:34px}.brand h1{font-size:14px}.brand p{font-size:8px}.header-actions .btn{padding:8px 9px;font-size:10px}.header-actions .hide-mobile{display:none}footer{padding:7px 11px}.footer-right{display:none}}
-@media(max-height:700px) and (min-width:801px){aside{padding:14px}.rule{margin:11px 0}.prayer-card{min-height:130px;padding:12px}.prayer-card p{font-size:13px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>3D Interactive Rosary & Liturgical Guide</title>
+  <meta name="claude:search" content="A 3D interactive Catholic Rosary with a beginner guide. Grab a bead to lift the rosary, tap a bead to read its prayer, and follow the mysteries for the day.">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0e17;
+      --gold: #e5b869;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 35%, #1a2138 0%, #0b0e17 75%);
+      color: #f1f5f9;
+      margin: 0;
+      padding: env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+      overflow-x: hidden;
+    }
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    #canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+      cursor: grab;
+    }
+    #canvas-container canvas:active {
+      cursor: grabbing;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(229, 184, 105, 0.28);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(229, 184, 105, 0.5);
+    }
+  </style>
 </head>
-<body>
-<div id="app">
-<header>
-  <div class="brand"><div class="brandmark">✠</div><div><h1>THE HOLY ROSARY</h1><p>A contemplative prayer companion</p></div></div>
-  <div class="header-actions">
-    <select id="mystery" class="select" aria-label="Choose mysteries">
-      <option value="joyful">Joyful Mysteries</option><option value="luminous">Luminous Mysteries</option><option value="sorrowful">Sorrowful Mysteries</option><option value="glorious">Glorious Mysteries</option>
-    </select>
-    <button class="btn hide-mobile" id="soundBtn" title="Toggle sound">♪ Sound off</button>
-    <button class="btn" id="centerBtn" title="Reset camera">◎ Center</button>
-    <button class="btn" id="helpBtn">Guide</button>
-  </div>
-</header>
-<main>
-<section id="stage" aria-label="Interactive three-dimensional rosary">
-  <canvas id="scene"></canvas><div class="scene-vignette"></div>
-  <div class="scene-label"><div class="eyebrow" id="sceneEyebrow">A meditation on the life of Christ</div><h2 id="sceneMystery">The Joyful Mysteries</h2><p id="sceneSub">Five decades · Twenty beads per decade</p></div>
-  <div class="hint" id="hint">Drag to turn · Scroll or pinch to zoom · Select a bead to pray</div>
-  <div class="zoom-controls"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button></div>
-</section>
-<aside>
-  <div class="panel-kicker">Your prayer</div>
-  <h2 class="panel-title" id="currentTitle">Begin with the Sign of the Cross</h2>
-  <p class="subtle" id="currentDesc">Move through the beads in order. Select a bead to open its prayer and mark your progress.</p>
-  <div class="rule"></div>
-  <div class="progress-head"><span>Rosary progress</span><strong id="progressText">0 of 59</strong></div>
-  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-  <div class="step-row"><span class="step-dot" id="dot1"></span><span class="subtle" id="progressCaption">The opening prayers</span></div>
-  <div class="rule"></div>
-  <div class="panel-kicker">Current meditation</div>
-  <div class="prayer-card" aria-live="polite">
-    <div class="prayer-meta" id="prayerMeta">Opening prayer</div>
-    <h3 id="prayerTitle">Sign of the Cross</h3>
-    <p id="prayerText">In the name of the Father, and of the Son, and of the Holy Spirit. Amen.</p>
-  </div>
-  <div class="prayer-actions"><button class="btn" id="prevBtn">← Previous</button><button class="btn primary" id="nextBtn">Next prayer →</button></div>
-  <div class="rule"></div>
-  <div class="panel-kicker">Prayer library</div>
-  <div class="quick-prayers">
-    <button data-prayer="apostles">Apostles’ Creed</button><button data-prayer="ourfather">Our Father</button><button data-prayer="hailmary">Hail Mary</button><button data-prayer="glory">Glory Be</button><button data-prayer="fatima">Fatima Prayer</button><button data-prayer="hailholy">Hail, Holy Queen</button>
-  </div>
-</aside>
-</main>
-<footer><div class="footer-left"><span class="status">3D rosary ready</span><span>Prayer progress is kept in this session</span></div><div class="footer-right"><span>Drag · Zoom · Select</span><span>Ad majorem Dei gloriam</span></div></footer>
-</div>
-<div class="modal-backdrop" id="modal"><div class="modal"><button class="btn close" id="closeModal">Close ✕</button><div class="panel-kicker">How to pray</div><h2>A guide to the Holy Rosary</h2><p>The Rosary is a Scripture-rooted meditation on the life of Jesus Christ with the Blessed Virgin Mary. Begin with the Sign of the Cross and the Apostles’ Creed, then pray the Our Father, three Hail Marys, and the Glory Be. For each decade, announce the mystery, pray the Our Father, ten Hail Marys, and the Glory Be. The Fatima Prayer may be added after each decade. Conclude with the Hail, Holy Queen and the Sign of the Cross.</p><p><strong>Using the rosary:</strong> Drag the scene to rotate it. Use the + and − controls, mouse wheel, or pinch gesture to zoom. Select a bead to display its prayer. The highlighted bead marks your place; use Next prayer to continue in sequence.</p><p class="subtle">The displayed prayers follow a commonly used form. Local customs and approved translations may vary.</p></div></div>
-<section id="rosary-history" style="max-width:980px;margin:30px auto;padding:24px;color:#f4eee3;background:#211f28;border:1px solid rgba(231,204,153,.2);border-radius:18px;font-family:Georgia,serif;line-height:1.65"><div style="color:#d7b879;letter-spacing:.12em;text-transform:uppercase;font-size:12px">Tradition & historical context</div><h2 style="font-weight:400">The Rosary: a devotion that developed over centuries</h2><p>The Rosary did not appear fully formed at one moment or come from a single securely documented founder. It gradually developed in the Church’s prayer life, bringing repeated vocal prayer together with meditation on the life of Christ and Mary. Pope John Paul II describes it as a prayer that took shape over the second millennium and is Marian in form but Christ-centered in its heart.</p><div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"><article><b>Early medieval roots</b><p>Monastic and lay Christians used counted repetitions of prayers. The 150 Psalms also inspired prayer collections of 150 Hail Marys, sometimes called a Marian Psalter.</p></article><article><b>12th–15th centuries</b><p>Marian prayer forms and Gospel meditation grew together. Carthusian Dominic of Prussia (c. 1410) linked Hail Marys with short meditations on events in Christ’s life; other forms and promoters helped shape the devotion.</p></article><article><b>16th century</b><p>The familiar fifteen mysteries—Joyful, Sorrowful, and Glorious—became established. Pope St. Pius V’s 1569 <i>Consueverunt Romani Pontifices</i> is an important milestone in its official form.</p></article><article><b>2002: Luminous Mysteries</b><p>In <i>Rosarium Virginis Mariae</i>, St. John Paul II proposed five Luminous Mysteries on Jesus’ public ministry, completing the four sets commonly prayed today.</p></article></div><p><b>A historical caution:</b> the popular story that St. Dominic personally received and established the complete modern Rosary is a longstanding Dominican tradition, but historians describe a gradual development rather than a fully documented single-origin event.</p><p style="font-size:13px;color:#aaa3a0">Sources: <a style="color:#f1d9a2" href="https://www.vatican.va/content/john-paul-ii/en/apost_letters/2002/documents/hf_jp-ii_apl_20021016_rosarium-virginis-mariae.html" target="_blank" rel="noopener">St. John Paul II, Rosarium Virginis Mariae (2002)</a> · <a style="color:#f1d9a2" href="https://www.vatican.va/content/paul-vi/en/apost_exhortations/documents/hf_p-vi_exh_19740202_marialis-cultus.html" target="_blank" rel="noopener">St. Paul VI, Marialis Cultus (1974)</a> · <a style="color:#f1d9a2" href="https://www.catholicculture.org/culture/library/view.cfm?recnum=4728" target="_blank" rel="noopener">Fr. Riccardo Barile, “The Rosary in History”</a></p></section>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-(()=>{
-"use strict";
-const $=id=>document.getElementById(id);
-const prayers={
- sign:{title:"Sign of the Cross",meta:"Opening prayer",text:"In the name of the Father, and of the Son, and of the Holy Spirit. Amen."},
- apostles:{title:"Apostles’ Creed",meta:"Opening prayer",text:"I believe in God, the Father almighty, Creator of heaven and earth, and in Jesus Christ, his only Son, our Lord, who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died and was buried; he descended into hell; on the third day he rose again from the dead; he ascended into heaven, and is seated at the right hand of God the Father almighty; from there he will come to judge the living and the dead. I believe in the Holy Spirit, the holy catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and life everlasting. Amen."},
- ourfather:{title:"Our Father",meta:"The Lord’s Prayer",text:"Our Father, who art in heaven, hallowed be thy name; thy kingdom come; thy will be done on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen."},
- hailmary:{title:"Hail Mary",meta:"The Angelic Salutation",text:"Hail Mary, full of grace, the Lord is with thee. Blessed art thou among women, and blessed is the fruit of thy womb, Jesus. Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen."},
- glory:{title:"Glory Be",meta:"Doxology",text:"Glory be to the Father, and to the Son, and to the Holy Spirit, as it was in the beginning, is now, and ever shall be, world without end. Amen."},
- fatima:{title:"Fatima Prayer",meta:"Optional decade prayer",text:"O my Jesus, forgive us our sins, save us from the fires of hell; lead all souls to Heaven, especially those who have most need of thy mercy."},
- hailholy:{title:"Hail, Holy Queen",meta:"Concluding prayer",text:"Hail, Holy Queen, Mother of mercy, our life, our sweetness, and our hope. To thee do we cry, poor banished children of Eve. To thee do we send up our sighs, mourning and weeping in this valley of tears. Turn then, most gracious advocate, thine eyes of mercy toward us, and after this our exile show unto us the blessed fruit of thy womb, Jesus. O clement, O loving, O sweet Virgin Mary. Pray for us, O holy Mother of God, that we may be made worthy of the promises of Christ."}
-};
-const mysteries={
- joyful:{name:"The Joyful Mysteries",days:"Monday & Saturday",items:["The Annunciation","The Visitation","The Nativity","The Presentation","The Finding of Jesus in the Temple"]},
- luminous:{name:"The Luminous Mysteries",days:"Thursday",items:["The Baptism of Jesus","The Wedding at Cana","The Proclamation of the Kingdom","The Transfiguration","The Institution of the Eucharist"]},
- sorrowful:{name:"The Sorrowful Mysteries",days:"Tuesday & Friday",items:["The Agony in the Garden","The Scourging at the Pillar","The Crowning with Thorns","The Carrying of the Cross","The Crucifixion"]},
- glorious:{name:"The Glorious Mysteries",days:"Wednesday & Sunday",items:["The Resurrection","The Ascension","The Descent of the Holy Spirit","The Assumption of Mary","The Coronation of Mary"]}
-};
-let steps=[],index=0,selected=null,sound=false,audioCtx=null;
-function buildSteps(){
- const m=mysteries[$("mystery").value];steps=[{key:"sign",label:"Sign of the Cross",meta:"Opening prayer"},{key:"apostles",label:"Apostles’ Creed",meta:"Opening prayer"},{key:"ourfather",label:"Our Father",meta:"Opening prayers"}];
- for(let i=0;i<3;i++)steps.push({key:"hailmary",label:"Hail Mary",meta:"Opening prayer · "+(i+1)+" of 3"});
- steps.push({key:"glory",label:"Glory Be",meta:"Opening prayers"});
- m.items.forEach((name,d)=>{steps.push({key:"ourfather",label:"Our Father",meta:"Decade "+(d+1)+" · "+name,mystery:name,decade:d,kind:"decade-start"});for(let b=1;b<=10;b++)steps.push({key:"hailmary",label:"Hail Mary",meta:"Decade "+(d+1)+" · Bead "+b,mystery:name,decade:d,bead:b,kind:"bead"});steps.push({key:"glory",label:"Glory Be",meta:"Decade "+(d+1)+" · Doxology",mystery:name,decade:d,kind:"decade-end"});steps.push({key:"fatima",label:"Fatima Prayer",meta:"Optional prayer · Decade "+(d+1),mystery:name,decade:d,kind:"optional"});});
- steps.push({key:"hailholy",label:"Hail, Holy Queen",meta:"Concluding prayer"});
- steps.push({key:"sign",label:"Sign of the Cross",meta:"Concluding prayer"});
- $("sceneMystery").textContent=m.name;$("sceneSub").textContent=m.days+" · Five decades · 50 Hail Mary beads";index=0;renderPrayer();buildRosary();
-}
-function renderPrayer(){
- const s=steps[index]||steps[0],p=prayers[s.key];$("currentTitle").textContent=s.mystery||s.label;$("currentDesc").textContent=s.mystery?"Contemplate this mystery while praying the decade.":s.meta;
- $("prayerMeta").textContent=s.meta;$("prayerTitle").textContent=p.title;$("prayerText").textContent=p.text;
- $("progressText").textContent=(index+1)+" of "+steps.length;$("progressFill").style.width=((index+1)/steps.length*100)+"%";
- $("progressCaption").textContent=s.mystery?s.mystery:"The opening and concluding prayers";
- $("prevBtn").disabled=index===0;$("prevBtn").style.opacity=index===0?".4":"1";$("nextBtn").textContent=index===steps.length-1?"Begin again ↻":"Next prayer →";
- if(s.kind==="bead"){selected=s.decade*10+s.bead-1;highlightBead(selected)}else if(s.kind==="decade-start"||s.kind==="decade-end"){$("sceneEyebrow").textContent="Meditation "+(s.decade+1)+" of 5"}else $("sceneEyebrow").textContent="A meditation on the life of Christ";
-}
-function go(n){index=Math.max(0,Math.min(steps.length-1,n));renderPrayer();if(sound)chime()}
-function chime(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=660;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.055,audioCtx.currentTime+.025);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.55);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.56)}catch(e){}}
-$("nextBtn").onclick=()=>{if(index===steps.length-1)go(0);else go(index+1)};$("prevBtn").onclick=()=>go(index-1);
-$("mystery").onchange=buildSteps;
-document.querySelectorAll("[data-prayer]").forEach(b=>b.onclick=()=>{const key=b.dataset.prayer;const s=steps.findIndex(x=>x.key===key);if(s>=0)go(s);else{$("prayerMeta").textContent="Prayer library";$("prayerTitle").textContent=prayers[key].title;$("prayerText").textContent=prayers[key].text}});
-$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"♫ Sound on":"♪ Sound off";$("soundBtn").classList.toggle("active",sound);if(sound)chime()};
-$("helpBtn").onclick=()=>$("modal").classList.add("show");$("closeModal").onclick=()=>$("modal").classList.remove("show");$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("show")};
+<body class="min-h-screen flex flex-col lg:h-screen lg:overflow-hidden select-none">
 
-// Three.js scene: tactile rosary built from individual polished beads, curved cord, medal and crucifix.
-const canvas=$("scene"),stage=$("stage");
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
-const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x14121a,.035);
-const camera=new THREE.PerspectiveCamera(38,stage.clientWidth/stage.clientHeight,.1,100);camera.position.set(0,0,12);
-scene.add(new THREE.HemisphereLight(0xffe9cb,0x191624,1.15));
-const key=new THREE.DirectionalLight(0xffe1ad,3.1);key.position.set(-4,6,7);scene.add(key);
-const fill=new THREE.PointLight(0x8c9cc7,1.6,18);fill.position.set(5,1,4);scene.add(fill);
-const rim=new THREE.PointLight(0xd5a65d,2.3,16);rim.position.set(-1,-5,-3);scene.add(rim);
-const rosary=new THREE.Group();scene.add(rosary);const beadMeshes=[],clickables=[];
-const matPearl=new THREE.MeshPhysicalMaterial({color:0xe7d7bd,metalness:.13,roughness:.19,clearcoat:1,clearcoatRoughness:.12});
-const matGold=new THREE.MeshStandardMaterial({color:0xc39b55,metalness:.88,roughness:.24});
-const matCord=new THREE.MeshStandardMaterial({color:0x5e4930,metalness:.35,roughness:.48});
-const matMedal=new THREE.MeshPhysicalMaterial({color:0xb18b4c,metalness:.9,roughness:.2,clearcoat:.7});
-const sphereGeo=new THREE.SphereGeometry(1,28,22);
-function bead(pos,r=.105,kind="hail",n=0){const mesh=new THREE.Mesh(sphereGeo,kind==="large"?new THREE.MeshPhysicalMaterial({color:0xe8d4ad,metalness:.2,roughness:.16,clearcoat:1}):matPearl);mesh.position.copy(pos);mesh.scale.setScalar(r);mesh.userData={beadIndex:n,kind};rosary.add(mesh);beadMeshes.push(mesh);clickables.push(mesh);const ring=new THREE.Mesh(new THREE.TorusGeometry(r*.24,.012,8,18),matGold);ring.position.copy(pos);ring.scale.setScalar(1);ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),pos.clone().normalize());rosary.add(ring);return mesh}
-function tube(points,r,material){const curve=new THREE.CatmullRomCurve3(points);const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(100,points.length*8),r,8,false),material);rosary.add(mesh);return mesh}
-const loopPts=[];const N=180;for(let i=0;i<=N;i++){const a=i/N*Math.PI*2;loopPts.push(new THREE.Vector3(2.25*Math.sin(a),2.45*Math.cos(a)+.25,.05*Math.sin(2*a)))}tube(loopPts,.025,matCord);
-// beads distributed around the loop, with slightly larger Our Father beads.
-let beadNo=0;for(let i=0;i<55;i++){const a=i/55*Math.PI*2;const p=new THREE.Vector3(2.25*Math.sin(a),2.45*Math.cos(a)+.25,.08*Math.sin(2*a));const decadePos=i%11===0;bead(p,decadePos?.15:.105,decadePos?"large":"hail",beadNo++);}
-// Tail from loop bottom toward centerpiece and crucifix
-const tail=[new THREE.Vector3(0,-2.18,0),new THREE.Vector3(0,-2.65,.02),new THREE.Vector3(0,-3.1,.04),new THREE.Vector3(0,-3.55,.05),new THREE.Vector3(0,-4.0,.06)];
-tube(tail,.025,matCord);
-for(let i=0;i<3;i++)bead(new THREE.Vector3(0,-2.48-i*.31,.02),i===0?.145:.105,i===0?"large":"tail",50+i);
-function medal(y){const group=new THREE.Group();group.position.set(0,y,.06);const disc=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.075,48),matMedal);disc.rotation.x=Math.PI/2;group.add(disc);const inner=new THREE.Mesh(new THREE.TorusGeometry(.18,.018,10,48),matGold);group.add(inner);const cross=new THREE.Group();const v=new THREE.Mesh(new THREE.BoxGeometry(.045,.23,.045),matGold),h=new THREE.Mesh(new THREE.BoxGeometry(.16,.045,.045),matGold);cross.add(v,h);cross.position.z=.06;group.add(cross);rosary.add(group);return group}medal(-3.42);
-// Crucifix, constructed with rounded gold edges and dark inset detail.
-const crucifix=new THREE.Group();crucifix.position.set(0,-4.35,.08);rosary.add(crucifix);
-function roundedBar(w,h,d,y){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),matGold);m.position.y=y;crucifix.add(m);const edge=new THREE.Mesh(new THREE.BoxGeometry(w*.8,h*.92,d*1.1),new THREE.MeshStandardMaterial({color:0x342a20,metalness:.5,roughness:.45}));edge.position.set(0,y,.035);crucifix.add(edge)}
-roundedBar(.19,.78,.12,-.05);roundedBar(.57,.15,.12,.12);
-const corpus=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),new THREE.MeshStandardMaterial({color:0xb9a27c,metalness:.25,roughness:.5}));body.scale.set(.7,1.8,.55);body.position.y=.02;corpus.add(body);const arms=new THREE.Mesh(new THREE.BoxGeometry(.38,.045,.05),new THREE.MeshStandardMaterial({color:0xb9a27c,metalness:.25,roughness:.5}));arms.position.y=.12;corpus.add(arms);corpus.position.z=.12;crucifix.add(corpus);
-const crossTop=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),matGold);crossTop.position.y=.48;crucifix.add(crossTop);
-const halo=new THREE.Mesh(new THREE.TorusGeometry(3.05,.008,8,120),new THREE.MeshBasicMaterial({color:0xc9a96a,transparent:true,opacity:.22}));halo.position.z=-.7;rosary.add(halo);
-const floorGlow=new THREE.Mesh(new THREE.CircleGeometry(3.9,80),new THREE.MeshBasicMaterial({color:0x8b6b3c,transparent:true,opacity:.035,side:THREE.DoubleSide}));floorGlow.position.z=-1.5;rosary.add(floorGlow);
-const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let dragging=false,lastX=0,lastY=0,rotX=0,rotY=0,targetX=0,targetY=0,zoom=12,downAt=0;
-function highlightBead(n){beadMeshes.forEach((m,i)=>{const active=i===n;m.material=active?new THREE.MeshPhysicalMaterial({color:0xffd987,metalness:.3,roughness:.12,emissive:0x6b3c08,emissiveIntensity:.42,clearcoat:1}):(m.userData.kind==="large"?new THREE.MeshPhysicalMaterial({color:0xe8d4ad,metalness:.2,roughness:.16,clearcoat:1}):matPearl)});selected=n}
-function pointerDown(e){dragging=true;stage.classList.add("dragging");lastX=e.clientX;lastY=e.clientY;downAt=performance.now();stage.setPointerCapture?.(e.pointerId)}
-function pointerMove(e){if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;targetY+=dx*.006;targetX+=dy*.005;targetX=Math.max(-.8,Math.min(.8,targetX));lastX=e.clientX;lastY=e.clientY}
-function pointerUp(e){if(!dragging)return;dragging=false;stage.classList.remove("dragging");if(performance.now()-downAt<240){const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(clickables,false);if(hits.length){const n=hits[0].object.userData.beadIndex;if(n<55){const d=Math.floor(n/11),b=n%11;if(b>0){const step=steps.findIndex(s=>s.kind==="bead"&&s.decade===d&&s.bead===b);if(step>=0)go(step)}else{const step=steps.findIndex(s=>s.kind==="decade-start"&&s.decade===d);if(step>=0)go(step)}}else{const step=steps.findIndex(s=>s.kind==="decade-start");if(step>=0)go(step)}}}}
-stage.addEventListener("pointerdown",pointerDown);stage.addEventListener("pointermove",pointerMove);stage.addEventListener("pointerup",pointerUp);stage.addEventListener("pointercancel",()=>{dragging=false;stage.classList.remove("dragging")});
-function setZoom(v){zoom=Math.max(7,Math.min(18,v));}
-stage.addEventListener("wheel",e=>{e.preventDefault();setZoom(zoom+Math.sign(e.deltaY)*.7)},{passive:false});
-let pinchStart=null;stage.addEventListener("touchstart",e=>{if(e.touches.length===2)pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});stage.addEventListener("touchmove",e=>{if(e.touches.length===2&&pinchStart){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(zoom+(pinchStart-d)*.018);pinchStart=d}},{passive:true});stage.addEventListener("touchend",()=>pinchStart=null);
-$("zoomIn").onclick=()=>setZoom(zoom-.9);$("zoomOut").onclick=()=>setZoom(zoom+.9);$("centerBtn").onclick=()=>{targetX=0;targetY=0;setZoom(12)};
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);
-function animate(){requestAnimationFrame(animate);rotX+=(targetX-rotX)*.08;rotY+=(targetY-rotY)*.08;rosary.rotation.x=rotX;rosary.rotation.y=rotY;camera.position.z+=(zoom-camera.position.z)*.1;rosary.rotation.z=Math.sin(performance.now()*.00025)*.012;renderer.render(scene,camera)}animate();
-buildSteps();
-})();
-</script>
-</body></html>
+  <!-- Top Bar (hidden in Rosary-Only mode) -->
+  <header id="main-header" class="z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-950/80 backdrop-blur-md border-b border-amber-200/10 transition-all">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="text-amber-400 text-xl" aria-hidden="true">✝️</span>
+      <div class="min-w-0">
+        <h1 class="font-serif-display text-lg sm:text-xl font-bold tracking-wide text-amber-100 truncate">
+          The Holy Rosary
+        </h1>
+        <p id="liturgical-subtitle" class="text-xs text-slate-300 truncate"></p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <a href="./" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 text-slate-200 border border-slate-600/50">← Showcase</a>
+      <button id="btn-guide" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">New here?</button>
+      <button id="btn-date-modal" type="button"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-300/20 transition">
+        <span id="special-day-emoji">📅</span>
+        <span id="date-btn-label">Today</span>
+      </button>
+
+      <!-- Mystery Set Switcher -->
+      <select id="mystery-select" aria-label="Select Mystery Set"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600/50 focus:outline-none focus:border-amber-400">
+        <option value="joyful">Joyful Mysteries</option>
+        <option value="luminous">Luminous Mysteries</option>
+        <option value="sorrowful">Sorrowful Mysteries</option>
+        <option value="glorious">Glorious Mysteries</option>
+      </select>
+
+      <!-- Bead Theme -->
+      <select id="theme-select" aria-label="Rosary Material Theme"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600/50 focus:outline-none focus:border-amber-400">
+        <option value="olive">Olive Wood &amp; Brass</option>
+        <option value="pearl">Pearl &amp; Gold</option>
+        <option value="lapis">Lapis &amp; Silver</option>
+        <option value="rose">Rosewood &amp; Copper</option>
+      </select>
+
+      <!-- Sound Toggle -->
+      <button id="btn-sound" type="button" title="Toggle bead chime"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition">
+        🔔 <span class="hidden sm:inline">Chime On</span>
+      </button>
+
+      <!-- Center View -->
+      <button id="btn-reset-cam" type="button" title="Reset camera to full Rosary"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition">
+        ⟲ <span class="hidden sm:inline">Center</span>
+      </button>
+
+      <!-- History Detour Trigger -->
+      <button id="btn-history-toggle" type="button"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/35 transition">
+        <span>📜</span>
+        <span>History</span>
+      </button>
+
+      <!-- Rosary-Only View Toggle -->
+      <button id="btn-rosary-only" type="button" title="Hide dashboard for Rosary-only view"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-amber-100 border border-amber-300/30 transition">
+        <span>📿</span>
+        <span>Rosary Only</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 relative">
+
+    <!-- Left/Top: Unobstructed 3D Three.js Viewport -->
+    <section id="viewport-section" class="relative w-full lg:w-[56%] h-[50vh] min-h-[340px] lg:h-full flex-shrink-0 transition-all duration-300">
+      <div id="canvas-container" class="w-full h-full"></div>
+
+      <!-- Minimal Floating Controls ONLY when in Rosary-Only mode or when zoomed into a bead -->
+      <div class="absolute top-3 right-3 z-20 flex items-center gap-2">
+        <button id="btn-zoom-out-bead" type="button"
+          class="hidden px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-950/75 hover:bg-slate-900 text-amber-200 border border-amber-300/35 backdrop-blur-md shadow-lg transition">
+          ← Full Rosary
+        </button>
+        <button id="btn-show-dashboard" type="button"
+          class="hidden px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-950/80 hover:bg-slate-900 text-amber-100 border border-amber-300/40 backdrop-blur-md shadow-lg transition">
+          ☰ Show Dashboard
+        </button>
+      </div>
+
+      <!-- Translucent Floating Prayer Card shown inside Rosary-Only mode when a bead is clicked/zoomed -->
+      <div id="floating-bead-prayer" class="hidden absolute bottom-5 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-lg rounded-2xl p-4 sm:p-5 bg-slate-950/80 backdrop-blur-xl border border-amber-300/30 shadow-2xl space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="float-location" class="text-[11px] font-semibold uppercase tracking-wider text-amber-300"></span>
+          <button id="btn-close-float-prayer" type="button" class="text-xs text-slate-400 hover:text-white px-1.5 py-0.5">✕</button>
+        </div>
+        <div id="float-mystery-line" class="hidden text-xs bg-amber-500/10 border border-amber-400/20 rounded-lg px-3 py-2 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span id="float-mystery-title" class="font-semibold text-amber-200"></span>
+            <span id="float-mystery-virtue" class="text-[11px] font-medium text-amber-300"></span>
+          </div>
+          <p id="float-mystery-verse" class="text-[11px] italic text-slate-200"></p>
+          <p id="float-mystery-quote" class="text-[11px] text-slate-300"></p>
+        </div>
+        <h3 id="float-title" class="font-serif-display text-xl sm:text-2xl font-bold text-white"></h3>
+        <p id="float-text" class="font-serif-display text-base sm:text-lg leading-relaxed text-slate-100 max-h-40 overflow-y-auto custom-scroll whitespace-pre-line"></p>
+        <div class="flex items-center justify-between pt-1">
+          <button id="btn-float-prev" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-white/10">← Prev</button>
+          <span id="float-step-count" class="text-[11px] text-slate-400 tabular-nums"></span>
+          <button id="btn-float-next" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Next Bead →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right/Bottom: Prayer & Dashboard Panel -->
+    <section id="dashboard-panel" class="flex-1 flex flex-col min-h-0 bg-slate-900/65 backdrop-blur-md border-t lg:border-t-0 lg:border-l border-amber-200/10">
+
+      <!-- Special Day / Liturgical Banner -->
+      <div id="liturgical-banner" class="px-4 py-2 bg-amber-500/10 border-b border-amber-400/20 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="banner-icon" class="text-base">✨</span>
+          <span id="banner-text" class="text-amber-100/95 truncate"></span>
+        </div>
+        <button id="btn-banner-reset-today" type="button" class="hidden text-amber-300 hover:text-amber-200 underline flex-shrink-0">
+          Back to Today
+        </button>
+      </div>
+
+      <!-- Progress Bar & Decade Indicator -->
+      <div class="px-5 pt-3.5 pb-2 border-b border-white/5">
+        <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+          <span id="step-location-label" class="font-semibold text-amber-300 uppercase tracking-wider">Opening</span>
+          <span id="step-counter" class="tabular-nums text-slate-400">Step 1 of 69</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-amber-300 transition-all duration-300" style="width: 2%;"></div>
+        </div>
+      </div>
+
+      <!-- Scrollable Prayer Content -->
+      <div id="prayer-scroll" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4 select-text">
+
+        <!-- Mystery Card (shown during decades) -->
+        <div id="mystery-card" class="hidden rounded-xl p-4 bg-gradient-to-br from-amber-500/15 to-slate-800/80 border border-amber-400/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="mystery-set-badge" class="text-[11px] font-semibold uppercase tracking-wider text-amber-300"></span>
+            <span id="mystery-scripture" class="text-[11px] font-medium text-amber-200/90"></span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="mystery-title" class="font-serif-display text-xl sm:text-2xl font-bold text-amber-50"></h2>
+            <span id="mystery-fruit" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30"></span>
+          </div>
+          <blockquote id="mystery-verse" class="text-xs sm:text-sm italic text-amber-100/95 border-l-2 border-amber-400/70 pl-3 py-0.5 leading-relaxed"></blockquote>
+          <p id="mystery-meditation" class="text-xs sm:text-sm text-slate-200/90 leading-relaxed"></p>
+          <div class="rounded-lg bg-slate-950/50 border border-white/10 p-2.5">
+            <p id="mystery-quote" class="text-xs italic text-slate-200 leading-relaxed"></p>
+            <p id="mystery-quote-author" class="text-[11px] font-semibold text-amber-300 mt-1"></p>
+          </div>
+        </div>
+
+        <!-- Sign of the Cross Reminder Banner (shown at Opening & Closing) -->
+        <div id="sign-cross-banner" class="hidden rounded-xl p-3.5 bg-amber-400/15 border border-amber-300/40 flex items-start gap-3">
+          <span class="text-xl leading-none mt-0.5">✝️</span>
+          <div>
+            <p id="sign-cross-title" class="text-xs font-bold uppercase tracking-wider text-amber-200"></p>
+            <p id="sign-cross-desc" class="text-xs sm:text-sm text-amber-50/90 mt-0.5 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Special Intentions Box -->
+        <div id="intentions-box" class="rounded-xl p-4 bg-slate-800/75 border border-slate-700/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-200 flex items-center gap-1.5">
+              <span>🕯️</span> Bind Your Special Intentions
+            </h3>
+            <span class="text-[11px] text-slate-400">Held throughout your Rosary</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="intention-input" type="text" maxlength="140"
+              placeholder="e.g., Healing for Mom, peace in our home, gratitude..."
+              class="flex-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm bg-slate-900/90 text-slate-100 placeholder-slate-500 border border-slate-700 focus:outline-none focus:border-amber-400" />
+            <button id="btn-save-intention" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+              Bind
+            </button>
+          </div>
+          <div id="intention-chips" class="flex flex-wrap gap-1.5">
+            <button type="button" data-intent="For peace and healing in my family" class="intent-preset px-2 py-0.5 rounded-full text-[11px] bg-slate-700/70 hover:bg-slate-600 text-slate-200 transition">+ Family &amp; Peace</button>
+            <button type="button" data-intent="In thanksgiving for God's blessings" class="intent-preset px-2 py-0.5 rounded-full text-[11px] bg-slate-700/70 hover:bg-slate-600 text-slate-200 transition">+ Thanksgiving</button>
+            <button type="button" data-intent="For those who are sick or suffering" class="intent-preset px-2 py-0.5 rounded-full text-[11px] bg-slate-700/70 hover:bg-slate-600 text-slate-200 transition">+ The Sick</button>
+            <button type="button" data-intent="For the souls in Purgatory" class="intent-preset px-2 py-0.5 rounded-full text-[11px] bg-slate-700/70 hover:bg-slate-600 text-slate-200 transition">+ Holy Souls</button>
+          </div>
+          <div id="active-intentions-list" class="hidden pt-1 border-t border-white/5 flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Compact Pinned Intentions Reminder when praying decades -->
+        <div id="pinned-intentions-bar" class="hidden rounded-xl px-3.5 py-2 bg-amber-500/10 border border-amber-400/20 flex items-center justify-between gap-2 text-xs">
+          <span class="text-amber-100 truncate">🕯️ <span id="pinned-intention-text"></span></span>
+          <button id="btn-edit-intentions" type="button" class="text-amber-300 hover:text-amber-200 underline flex-shrink-0">Edit</button>
+        </div>
+
+        <!-- Main Prayer Card -->
+        <div class="rounded-2xl p-5 bg-slate-950/55 border border-white/10 shadow-inner space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span id="prayer-bead-badge" class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/20 text-amber-300 mb-1"></span>
+              <h2 id="prayer-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-white leading-tight"></h2>
+            </div>
+            <button id="btn-inline-detour" type="button"
+              class="flex-shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/30 transition">
+              <span>📜</span>
+              <span id="inline-detour-label">Bead Story</span>
+            </button>
+          </div>
+
+          <p id="prayer-text" class="font-serif-display text-lg sm:text-xl leading-relaxed text-slate-100 whitespace-pre-line"></p>
+
+          <p id="prayer-note" class="text-xs text-slate-400 italic pt-1"></p>
+        </div>
+
+        <!-- Non-interrupting History Teaser Strip -->
+        <div id="history-teaser" class="rounded-xl p-3.5 bg-indigo-950/40 border border-indigo-400/25 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Between-the-Beads Detour</p>
+            <p id="teaser-headline" class="text-xs sm:text-sm text-slate-200 truncate mt-0.5"></p>
+          </div>
+          <button id="btn-open-teaser" type="button"
+            class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 border border-indigo-400/30 transition">
+            Explore
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Controls -->
+      <footer class="p-4 bg-slate-950/80 border-t border-white/10 flex items-center justify-between gap-3">
+        <button id="btn-prev" type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-100 border border-white/10 transition">
+          ← Previous
+        </button>
+
+        <button id="btn-restart" type="button"
+          class="px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/70 transition">
+          Restart
+        </button>
+
+        <button id="btn-next" type="button"
+          class="flex-1 max-w-[220px] px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 shadow-lg shadow-amber-500/20 transition">
+          Next Bead →
+        </button>
+      </footer>
+    </section>
+  </main>
+
+  <!-- History Detour Slide-Over Drawer (non-interrupting) -->
+  <div id="history-drawer" class="fixed inset-0 z-40 hidden">
+    <div id="history-backdrop" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-slate-900 border-l border-amber-300/20 shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Non-Interrupting Detour</span>
+          <h2 class="font-serif-display text-2xl font-bold text-white">Rosary History &amp; Backstory</h2>
+        </div>
+        <button id="btn-close-history" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10">
+          Resume Prayer ✕
+        </button>
+      </div>
+
+      <div class="px-4 py-2.5 bg-indigo-950/50 border-b border-indigo-400/20 text-xs text-indigo-200">
+        Your current bead is safely paused right where you left it. Explore any topic below!
+      </div>
+
+      <div id="history-topics-list" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3"></div>
+    </aside>
+  </div>
+
+  <dialog id="guide" class="m-auto max-h-[88vh] overflow-y-auto w-[92%] max-w-md rounded-2xl bg-slate-900 text-slate-200 border border-amber-300/25 p-5 backdrop:bg-black/70">
+    <h2 class="font-serif-display text-2xl font-bold text-amber-100 mb-3">Never prayed a Rosary?</h2>
+    <ul class="space-y-2.5 text-sm leading-relaxed"><li><strong class="text-amber-200">What it is.</strong> A string of beads for keeping count while you pray and think about moments in the lives of Jesus and Mary. You do not need to own one or know any prayers.</li><li><strong class="text-amber-200">How it is laid out.</strong> A crucifix, a short tail, then a loop of five groups of ten small beads. Each group is called a decade, and a larger bead comes before it.</li><li><strong class="text-amber-200">How to pray it.</strong> Start at the crucifix. Say the prayer shown, then press Next. Large beads are the Our Father and small beads the Hail Mary.</li><li><strong class="text-amber-200">What a mystery is.</strong> An event to picture while you say a decade. The page picks a set of five for the day.</li><li><strong class="text-amber-200">Handling it.</strong> Drag a bead to lift the rosary. Tap a bead for its prayer. Drag the background to turn it. A full rosary takes about 20 minutes, and one decade is a fine start.</li></ul>
+    <form method="dialog"><button class="mt-4 w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 text-slate-950">Begin at the crucifix</button></form>
+  </dialog>
+  <div id="date-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div id="date-backdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md rounded-2xl bg-slate-900 border border-amber-300/25 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif-display text-2xl font-bold text-amber-100">Date &amp; Liturgical Calendar</h2>
+        <button id="btn-close-date" type="button" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        The Rosary automatically detects today's date, day of the week, and special liturgical feasts (like Christmas, Easter, Good Friday, Advent, and Marian solemnities). Test any date below:
+      </p>
+
+      <div class="space-y-2">
+        <label for="custom-date-input" class="block text-xs font-semibold text-amber-200">Pick Any Date</label>
+        <div class="flex gap-2">
+          <input id="custom-date-input" type="date"
+            class="flex-1 px-3 py-2 rounded-lg text-sm bg-slate-800 text-white border border-slate-600 focus:outline-none focus:border-amber-400" />
+          <button id="btn-apply-date" type="button"
+            class="px-4 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+            Apply
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <p class="text-xs font-semibold text-slate-300">Quick-Jump Special Days</p>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button type="button" data-jump="today" class="jump-date-btn px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-left border border-white/10">📅 Today (Actual)</button>
+          <button type="button" data-jump="christmas" class="jump-date-btn px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-left border border-white/10">🎄 Christmas (Dec 25)</button>
+          <button type="button" data-jump="goodfriday" class="jump-date-btn px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-left border border-white/10">✝️ Good Friday</button>
+          <button type="button" data-jump="easter" class="jump-date-btn px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-left border border-white/10">🌅 Easter Sunday</button>
+          <button type="button" data-jump="pentecost" class="jump-date-btn px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-left border border-white/10">🔥 Pentecost</button>
+          <button type="button" data-jump="assumption" class="jump-date-btn px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-left border border-white/10">👑 Assumption (Aug 15)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PRAYERS, MYSTERIES & HISTORICAL DETOURS DATA
+    // =========================================================================
+    const PRAYERS = {
+      signOfCrossOpen: {
+        title: "Sign of the Cross & Intentions",
+        badge: "Crucifix · Beginning",
+        text: "In the name of the Father,\nand of the Son,\nand of the Holy Spirit.\nAmen.",
+        note: "Hold the Crucifix, make the Sign of the Cross, and offer your special intentions before beginning.",
+        detourId: "sign_of_cross"
+      },
+      creed: {
+        title: "The Apostles' Creed",
+        badge: "Crucifix",
+        text: "I believe in God, the Father Almighty,\nCreator of heaven and earth,\nand in Jesus Christ, His only Son, our Lord,\nwho was conceived by the Holy Spirit,\nborn of the Virgin Mary,\nsuffered under Pontius Pilate,\nwas crucified, died, and was buried;\nHe descended into hell;\non the third day He rose again from the dead;\nHe ascended into heaven,\nand is seated at the right hand of God the Father Almighty;\nfrom there He will come to judge the living and the dead.\n\nI believe in the Holy Spirit,\nthe holy catholic Church,\nthe communion of saints,\nthe forgiveness of sins,\nthe resurrection of the body,\nand life everlasting. Amen.",
+        note: "Prayed while holding the Crucifix to ground our prayer in the core Christian faith.",
+        detourId: "apostles_creed"
+      },
+      ourFather: {
+        title: "The Our Father",
+        badge: "Large Bead",
+        text: "Our Father, who art in heaven,\nhallowed be thy name;\nthy kingdom come,\nthy will be done,\non earth as it is in heaven.\nGive us this day our daily bread,\nand forgive us our trespasses,\nas we forgive those who trespass against us;\nand lead us not into temptation,\nbut deliver us from evil. Amen.",
+        note: "Taught by Jesus in Matthew 6:9–13 and Luke 11:2–4.",
+        detourId: "our_father"
+      },
+      hailMary: {
+        title: "The Hail Mary",
+        badge: "Small Bead",
+        text: "Hail Mary, full of grace, the Lord is with thee.\nBlessed art thou among women,\nand blessed is the fruit of thy womb, Jesus.\n\nHoly Mary, Mother of God,\npray for us sinners,\nnow and at the hour of our death. Amen.",
+        note: "Combines Gabriel's greeting (Luke 1:28), Elizabeth's blessing (Luke 1:42), and the Church's petition.",
+        detourId: "hail_mary"
+      },
+      gloryBe: {
+        title: "The Glory Be",
+        badge: "Between Beads",
+        text: "Glory be to the Father,\nand to the Son,\nand to the Holy Spirit,\nas it was in the beginning,\nis now, and ever shall be,\nworld without end. Amen.",
+        note: "A short hymn of praise to the Holy Trinity.",
+        detourId: "glory_be"
+      },
+      fatima: {
+        title: "Glory Be & Fatima Prayer",
+        badge: "End of Decade",
+        text: "Glory be to the Father, and to the Son, and to the Holy Spirit,\nas it was in the beginning, is now, and ever shall be,\nworld without end. Amen.\n\nO my Jesus, forgive us our sins,\nsave us from the fires of hell,\nlead all souls to Heaven,\nespecially those most in need of Thy mercy. Amen.",
+        note: "Includes the 'O My Jesus' prayer taught at Fátima on July 13, 1917.",
+        detourId: "fatima_prayer"
+      },
+      hailHolyQueen: {
+        title: "Hail, Holy Queen",
+        badge: "Centerpiece Medal · Closing",
+        text: "Hail, holy Queen, Mother of mercy,\nour life, our sweetness, and our hope.\nTo thee do we cry, poor banished children of Eve;\nto thee do we send up our sighs,\nmourning and weeping in this valley of tears.\nTurn then, most gracious advocate,\nthine eyes of mercy toward us;\nand after this our exile,\nshow unto us the blessed fruit of thy womb, Jesus.\nO clement, O loving, O sweet Virgin Mary.\n\nV. Pray for us, O holy Mother of God.\nR. That we may be made worthy of the promises of Christ. Amen.",
+        note: "Traditionally prayed on the Centerpiece Medal after the fifth decade.",
+        detourId: "hail_holy_queen"
+      },
+      concludingPrayer: {
+        title: "Concluding Prayer & Sign of the Cross",
+        badge: "Crucifix · Closing",
+        text: "Let us pray.\nO God, whose only begotten Son,\nby His life, death, and resurrection,\nhas purchased for us the rewards of eternal life,\ngrant, we beseech Thee,\nthat meditating upon these mysteries\nof the most holy Rosary of the Blessed Virgin Mary,\nwe may imitate what they contain\nand obtain what they promise,\nthrough the same Christ our Lord. Amen.\n\n✝️ Finish with the Sign of the Cross:\nIn the name of the Father, and of the Son, and of the Holy Spirit. Amen.",
+        note: "Close your Rosary by making the Sign of the Cross and offering a quiet moment of thanks.",
+        detourId: "rosary_origins"
+      }
+    };
+
+    const MYSTERIES = {
+      joyful: {
+        name: "Joyful Mysteries",
+        days: "Mondays & Saturdays (and Christmas / Advent)",
+        color: "#fbbf24",
+        items: [
+          {
+            title: "1. The Annunciation",
+            scripture: "Luke 1:38",
+            verse: "“Behold, I am the handmaid of the Lord; let it be to me according to your word.”",
+            virtue: "Humility — saying yes to God",
+            meditation: "The Angel Gabriel announces to Mary that she will conceive and bear the Son of God, and Mary replies with complete trust.",
+            quote: "“God lowers himself, God enters history and does so in his original style: a surprise.”",
+            quoteAuthor: "— Pope Francis"
+          },
+          {
+            title: "2. The Visitation",
+            scripture: "Luke 1:42",
+            verse: "“Blessed are you among women, and blessed is the fruit of your womb.”",
+            virtue: "Charity — serving with joy",
+            meditation: "Mary travels to the hill country to care for her pregnant cousin Elizabeth, bringing Christ's presence into her home.",
+            quote: "“Welcoming Jesus and bringing him to others is the true joy of Christians!”",
+            quoteAuthor: "— Pope Benedict XVI"
+          },
+          {
+            title: "3. The Nativity",
+            scripture: "Luke 2:11",
+            verse: "“For today in the city of David a savior has been born for you who is Messiah and Lord.”",
+            virtue: "Poverty of Spirit — simple welcome",
+            meditation: "Jesus is born in a humble stable in Bethlehem, wrapped in swaddling clothes, and laid in a manger.",
+            quote: "“Christian, remember your dignity. Today our Savior is born; let us rejoice.”",
+            quoteAuthor: "— Pope St. Leo the Great (Early Church Father)"
+          },
+          {
+            title: "4. The Presentation in the Temple",
+            scripture: "Luke 2:22–23",
+            verse: "“They took him up to Jerusalem to present him to the Lord.”",
+            virtue: "Obedience — offering our lives",
+            meditation: "Mary and Joseph present the infant Jesus in the Temple, where Simeon and Anna recognize the promised Savior.",
+            quote: "“Let this be the constant yearning of your hearts, the fundamental criterion that guides your journey.”",
+            quoteAuthor: "— Pope Benedict XVI"
+          },
+          {
+            title: "5. The Finding of Jesus in the Temple",
+            scripture: "Luke 2:49",
+            verse: "“Why were you looking for me? Did you not know that I must be in my Father's house?”",
+            virtue: "Piety — seeking Jesus first",
+            meditation: "After three days of searching, Mary and Joseph find twelve-year-old Jesus teaching and listening in the Temple.",
+            quote: "“Mary lived with her eyes fixed on Christ, treasuring his every word.”",
+            quoteAuthor: "— Pope St. John Paul II"
+          }
+        ]
+      },
+      luminous: {
+        name: "Luminous Mysteries",
+        days: "Thursdays",
+        color: "#38bdf8",
+        items: [
+          {
+            title: "1. The Baptism in the Jordan",
+            scripture: "Matthew 3:17",
+            verse: "“This is my beloved Son, with whom I am well pleased.”",
+            virtue: "Openness — listening to the Spirit",
+            meditation: "Jesus steps into the Jordan River; the Spirit descends like a dove, and the Father proclaims his beloved Son.",
+            quote: "“The flesh is washed in baptism so that the soul may be made clean.”",
+            quoteAuthor: "— Tertullian (Early Church Father, c. 210)"
+          },
+          {
+            title: "2. The Wedding at Cana",
+            scripture: "John 2:5",
+            verse: "“His mother said to the servers, 'Do whatever he tells you.'”",
+            virtue: "Trust — bringing needs to Jesus",
+            meditation: "At Mary's gentle prompting, Jesus performs his first public sign, turning water into fine wine.",
+            quote: "“Inasmuch as He was God, He had no mother; inasmuch as He was Man, He had.”",
+            quoteAuthor: "— St. Augustine of Hippo (Early Church Father)"
+          },
+          {
+            title: "3. Proclamation of the Kingdom",
+            scripture: "Mark 1:15",
+            verse: "“The time is fulfilled, and the kingdom of God is at hand; repent, and believe in the gospel.”",
+            virtue: "Conversion — turning to mercy",
+            meditation: "Jesus preaches throughout Galilee, calling every heart to repentance, forgiveness, and new life.",
+            quote: "“The Rosary helps us to be conformed ever more closely to Christ until we attain true holiness.”",
+            quoteAuthor: "— Pope St. John Paul II"
+          },
+          {
+            title: "4. The Transfiguration",
+            scripture: "Matthew 17:2",
+            verse: "“And he was transfigured before them, and his face shone like the sun, and his garments became white as light.”",
+            virtue: "Holiness — glimpsing His glory",
+            meditation: "On Mount Tabor, Jesus reveals his divine glory before Peter, James, and John.",
+            quote: "“Beholding the glory of the Lord, we are being changed into his likeness, from one degree of glory to another.”",
+            quoteAuthor: "— St. Paul, 2 Corinthians 3:18"
+          },
+          {
+            title: "5. Institution of the Eucharist",
+            scripture: "Matthew 26:26",
+            verse: "“Jesus took bread, and blessed, and broke it, and gave it to the disciples and said, 'Take, eat; this is my body.'”",
+            virtue: "Adoration — receiving Christ with love",
+            meditation: "At the Last Supper, Jesus gives his disciples his own Body and Blood as food for eternal life.",
+            quote: "“That bread which you see on the altar, having been sanctified by the word of God, is the body of Christ.”",
+            quoteAuthor: "— St. Augustine of Hippo (Sermons 227)"
+          }
+        ]
+      },
+      sorrowful: {
+        name: "Sorrowful Mysteries",
+        days: "Tuesdays & Fridays (and Lent / Good Friday)",
+        color: "#f87171",
+        items: [
+          {
+            title: "1. The Agony in the Garden",
+            scripture: "Matthew 26:39",
+            verse: "“My Father, if it be possible, let this cup pass from me; nevertheless, not as I will, but as you will.”",
+            virtue: "Contrition — surrendering to God",
+            meditation: "In Gethsemane, Jesus prays in anguish before his arrest, yet surrenders completely to the Father's will.",
+            quote: "“Jesus has conquered sin and passed through his own pain to the glory of the Resurrection.”",
+            quoteAuthor: "— Pope St. John Paul II"
+          },
+          {
+            title: "2. The Scourging at the Pillar",
+            scripture: "Isaiah 53:5",
+            verse: "“He bore the punishment that makes us whole; by His wounds we were healed.”",
+            virtue: "Self-Discipline — purity of heart",
+            meditation: "Pilate orders Jesus to be scourged; Jesus endures brutal physical suffering in silence for our healing.",
+            quote: "“I saw how the Lord Jesus suffered as He was being scourged. The meek Jesus moaned softly and sighed.”",
+            quoteAuthor: "— St. Faustina Kowalska"
+          },
+          {
+            title: "3. The Crowning with Thorns",
+            scripture: "Matthew 27:29",
+            verse: "“Plaiting a crown of thorns they put it on his head, and kneeling before him they mocked him, saying, 'Hail, King of the Jews!'”",
+            virtue: "Moral Courage — standing in truth",
+            meditation: "Roman soldiers weave a crown of sharp thorns and mock Jesus, who reigns with meekness and truth.",
+            quote: "“Recite your Rosary with faith, with humility, with confidence, and with perseverance.”",
+            quoteAuthor: "— St. Louis de Montfort"
+          },
+          {
+            title: "4. The Carrying of the Cross",
+            scripture: "Mark 15:21–22",
+            verse: "“They compelled a passer-by, Simon of Cyrene, to carry his cross. And they brought him to Golgotha.”",
+            virtue: "Patience — bearing daily crosses",
+            meditation: "Exhausted and wounded, Jesus shoulders the heavy wooden cross through Jerusalem toward Calvary.",
+            quote: "“Hold on to the rosary as the climbing plant clings to the tree. Without Our Lady, we cannot stand!”",
+            quoteAuthor: "— St. Teresa of Calcutta (Mother Teresa)"
+          },
+          {
+            title: "5. The Crucifixion",
+            scripture: "Luke 23:46",
+            verse: "“Then Jesus, crying with a loud voice, said, 'Father, into thy hands I commit my spirit!'”",
+            virtue: "Mercy — forgiving from the heart",
+            meditation: "Nailed to the cross, Jesus forgives his executioners, entrusts Mary to John, and gives his life for our salvation.",
+            quote: "“The Rosary is the most powerful weapon to touch the Heart of Jesus, Our Redeemer, who so loves His Mother.”",
+            quoteAuthor: "— St. Louis de Montfort"
+          }
+        ]
+      },
+      glorious: {
+        name: "Glorious Mysteries",
+        days: "Wednesdays & Sundays (and Easter Season)",
+        color: "#c084fc",
+        items: [
+          {
+            title: "1. The Resurrection",
+            scripture: "Luke 24:2, 5–6",
+            verse: "“They found the stone rolled away from the tomb... 'He is not here, but has risen.'”",
+            virtue: "Faith — living as Easter people",
+            meditation: "On the third day, Jesus rises triumphantly from the tomb, conquering sin and death forever.",
+            quote: "“The resurrection of Christ is God's supreme and wholly marvelous work.”",
+            quoteAuthor: "— St. Augustine of Hippo"
+          },
+          {
+            title: "2. The Ascension",
+            scripture: "Mark 16:19",
+            verse: "“So then the Lord Jesus, after he had spoken to them, was taken up into heaven, and sat down at the right hand of God.”",
+            virtue: "Hope — fixing hearts on Heaven",
+            meditation: "Forty days after Easter, Jesus ascends into Heaven to prepare a place for us at the right hand of the Father.",
+            quote: "“Our thoughts in this present life should turn on the praise of God, because it is in praising God that we shall rejoice for ever in the life to come.”",
+            quoteAuthor: "— St. Augustine of Hippo"
+          },
+          {
+            title: "3. Descent of the Holy Spirit",
+            scripture: "Acts 2:3–4",
+            verse: "“And there appeared to them tongues as of fire... And they were all filled with the Holy Spirit.”",
+            virtue: "Zeal — sharing the Gospel boldly",
+            meditation: "At Pentecost, tongues of fire rest upon Mary and the Apostles, filling them with courage to proclaim the Gospel.",
+            quote: "“At Pentecost, the Holy Spirit offers the Father 'the first fruits of all nations.'”",
+            quoteAuthor: "— St. Irenaeus of Lyons (Early Church Father)"
+          },
+          {
+            title: "4. The Assumption of Mary",
+            scripture: "Luke 1:48–49",
+            verse: "“Henceforth all generations will call me blessed; for he who is mighty has done great things for me.”",
+            virtue: "Grace — trusting God completely",
+            meditation: "At the end of her earthly life, Mary is taken body and soul into heavenly glory by her Son.",
+            quote: "“Today He transports from her earthly dwelling, as Queen of the human race, His ever-Virgin Mother.”",
+            quoteAuthor: "— St. Andrew of Crete (Early Church Father)"
+          },
+          {
+            title: "5. The Coronation of Mary",
+            scripture: "Revelation 12:1",
+            verse: "“A great portent appeared in heaven, a woman clothed with the sun, with the moon under her feet, and on her head a crown of twelve stars.”",
+            virtue: "Perseverance — trusting Mary's intercession",
+            meditation: "Mary is crowned Queen of Heaven and Earth, ever interceding for the Church and all her children.",
+            quote: "“Let Heaven sustain me in its embrace, because I am honored above it. For heaven was not Thy mother, but Thou hast made it Thy throne.”",
+            quoteAuthor: "— St. Ephrem the Syrian (Early Church Father)"
+          }
+        ]
+      }
+    };
+
+    const HISTORY_DETOURS = [
+      {
+        id: "history_sources",
+        title: "Where the history comes from",
+        era: "A caution and sources",
+        summary: "The Rosary developed gradually.",
+        body: 'A long-standing Dominican tradition says St. Dominic received the complete Rosary, but historians describe a gradual development with no single documented founder. Around 1410 the Carthusian Dominic of Prussia linked Hail Marys with short meditations on the life of Christ. Read more: <a class="underline text-amber-300" target="_blank" rel="noopener" href="https://www.vatican.va/content/john-paul-ii/en/apost_letters/2002/documents/hf_jp-ii_apl_20021016_rosarium-virginis-mariae.html">Rosarium Virginis Mariae</a>, <a class="underline text-amber-300" target="_blank" rel="noopener" href="https://www.vatican.va/content/paul-vi/en/apost_exhortations/documents/hf_p-vi_exh_19740202_marialis-cultus.html">Marialis Cultus</a>, <a class="underline text-amber-300" target="_blank" rel="noopener" href="https://www.catholicculture.org/culture/library/view.cfm?recnum=4728">The Rosary in History</a>.'
+      },
+      {
+        id: "rosary_origins",
+        title: "150 Psalms → 150 Beads ('Our Lady's Psalter')",
+        era: "Early Middle Ages – 1569",
+        summary: "How counting Psalms turned into the Rosary we hold today.",
+        body: "Monks traditionally prayed all 150 Psalms every week. Laypeople who couldn't read or afford handwritten Psalm books began praying 150 Our Fathers—and later 150 Hail Marys—using knotted cords or pebbles to count. Over time, those 150 prayers were grouped into 15 sets of ten ('decades'), and Pope Pius V officially standardized the 15-mystery Rosary in 1569."
+      },
+      {
+        id: "sign_of_cross",
+        title: "Why We Start & End with the Sign of the Cross",
+        era: "2nd Century – Present",
+        summary: "The oldest Christian gesture frames the entire Rosary.",
+        body: "Early Christians like Tertullian (c. 200 CE) wrote about tracing the cross on their foreheads before every daily task. Holding the Crucifix while making the Sign of the Cross—and binding your personal intentions before you begin—anchors the whole Rosary in the Trinity and Christ's sacrifice, and closing with it seals your prayer."
+      },
+      {
+        id: "apostles_creed",
+        title: "How the Apostles' Creed Came Together",
+        era: "2nd – 8th Century",
+        summary: "A baptismal confession passed down from the early Church.",
+        body: "While legend once said each of the twelve Apostles contributed one line, historians trace it to the Old Roman Creed used at baptisms in Rome in the 2nd and 3rd centuries. It reached its standard form around the 7th–8th century, giving believers a concise summary of Scripture before they begin the Rosary."
+      },
+      {
+        id: "our_father",
+        title: "The Our Father in Two Gospels",
+        era: "1st Century",
+        summary: "Found in both Matthew 6:9–13 and Luke 11:2–4.",
+        body: "Jesus taught this prayer twice in the Gospels: a longer version during the Sermon on the Mount (Matthew 6:9–13) and a shorter version when a disciple asked him how to pray (Luke 11:2–4). In the Rosary, each large bead begins with the Our Father to remind us that every Marian devotion leads directly to God."
+      },
+      {
+        id: "hail_mary",
+        title: "How the Hail Mary Grew Over 500 Years",
+        era: "~1000 CE – 1568",
+        summary: "From two Bible verses in Luke to the full prayer.",
+        body: "Around 1000 CE, Christians joined the angel Gabriel's greeting (Luke 1:28: 'Hail, full of grace...') with Elizabeth's blessing (Luke 1:42: 'Blessed art thou among women...'). The name 'Jesus' was added in the mid-1200s. The second half—'Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death'—grew in popular devotion during the 1300s–1400s and was finalized by Pope Pius V in 1568."
+      },
+      {
+        id: "glory_be",
+        title: "The Three Opening Beads & Glory Be",
+        era: "4th Century – Medieval Tradition",
+        summary: "Faith, Hope, and Charity before the first decade.",
+        body: "Before the main loop begins, the three small pendant beads are traditionally offered for an increase in the three theological virtues: Faith, Hope, and Charity. The 'Glory Be' (Gloria Patri) dates back to the 4th-century Church's defense of the Holy Trinity."
+      },
+      {
+        id: "fatima_prayer",
+        title: "The Fatima Prayer ('O My Jesus')",
+        era: "July 13, 1917",
+        summary: "Added after the apparitions in Fátima, Portugal.",
+        body: "During the third apparition at Fátima on July 13, 1917, the Virgin Mary taught the three shepherd children (Lúcia, Francisco, and Jacinta) to pray 'O my Jesus, forgive us our sins...' after the Glory Be at the end of every decade."
+      },
+      {
+        id: "luminous_mysteries",
+        title: "2002: The Luminous Mysteries",
+        era: "October 16, 2002",
+        summary: "Pope John Paul II bridges Jesus' childhood and Passion.",
+        body: "For over 400 years, the Rosary jumped straight from Jesus at age 12 in the Temple (Joyful) to his Agony in the Garden (Sorrowful). In 2002, Pope St. John Paul II introduced the five Luminous Mysteries ('Mysteries of Light') to meditate on Jesus' public ministry—from his Baptism to the Last Supper."
+      },
+      {
+        id: "hail_holy_queen",
+        title: "Hail, Holy Queen (Salve Regina)",
+        era: "11th Century",
+        summary: "Written by a bedridden monk in Germany.",
+        body: "The 'Salve Regina' is traditionally attributed to Blessed Hermann of Reichenau (1013–1054), a brilliant German Benedictine monk who was severely disabled from birth and later went blind. His heartfelt hymn became the beloved closing prayer of the Rosary."
+      },
+      {
+        id: "mechtilde_vs_matilda",
+        title: "Bonus: St. Matilda vs. St. Mechtilde (Three Hail Marys)",
+        era: "10th & 13th Centuries",
+        summary: "Why two German saints with similar names are often mixed up.",
+        body: "St. Matilda of Ringelheim (c. 892–968, mother of Emperor Otto I) is spelled Matilda, Mathilde, Mechthild, or Maud across different languages. Because of that shared Germanic root, she is sometimes confused with St. Mechtilde of Hackeborn (1241–1298), the mystic nun to whom Mary revealed the 'Three Hail Marys' devotion for the hour of death."
+      }
+    ];
+
+    // =========================================================================
+    // 2. LITURGICAL & DATE ENGINE
+    // =========================================================================
+    function getEasterSunday(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(year, month - 1, day);
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function sameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() &&
+             a.getMonth() === b.getMonth() &&
+             a.getDate() === b.getDate();
+    }
+
+    function getFirstAdventSunday(year) {
+      const christmas = new Date(year, 11, 25);
+      const dayOfWeek = christmas.getDay();
+      const daysBackTo4thSun = dayOfWeek === 0 ? 7 : dayOfWeek;
+      const fourthAdvent = addDays(christmas, -daysBackTo4thSun);
+      return addDays(fourthAdvent, -21);
+    }
+
+    function analyzeLiturgicalDate(date) {
+      const y = date.getFullYear();
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      const dow = date.getDay();
+
+      const easter = getEasterSunday(y);
+      const ashWednesday = addDays(easter, -46);
+      const palmSunday = addDays(easter, -7);
+      const goodFriday = addDays(easter, -2);
+      const easterOctaveEnd = addDays(easter, 7);
+      const ascension = addDays(easter, 39);
+      const pentecost = addDays(easter, 49);
+      const advent1 = getFirstAdventSunday(y);
+      const dateOnly = new Date(y, date.getMonth(), d);
+
+      if (m === 12 && d === 25) return { mystery: "joyful", emoji: "🎄", label: "Christmas Day", reason: "Christmas Day — Joyful Mysteries celebrate the Birth of Jesus!" };
+      if (m === 12 && d === 24) return { mystery: "joyful", emoji: "🕯️", label: "Christmas Eve", reason: "Christmas Eve — Joyful Mysteries prepare our hearts for the Nativity." };
+      if ((m === 12 && d >= 26) || (m === 1 && d <= 6)) return { mystery: "joyful", emoji: "⭐", label: m === 1 && d === 6 ? "Epiphany" : "Christmas Season", reason: "Christmas Season — Joyful Mysteries are traditionally prayed." };
+      if (sameDay(dateOnly, easter)) return { mystery: "glorious", emoji: "🌅", label: "Easter Sunday", reason: "Easter Sunday — Glorious Mysteries celebrate Christ's Resurrection!" };
+      if (sameDay(dateOnly, goodFriday)) return { mystery: "sorrowful", emoji: "✝️", label: "Good Friday", reason: "Good Friday — Sorrowful Mysteries walk with Jesus to Calvary." };
+      if (sameDay(dateOnly, palmSunday)) return { mystery: "sorrowful", emoji: "🌿", label: "Palm Sunday", reason: "Palm Sunday — Sorrowful Mysteries open Holy Week." };
+      if (sameDay(dateOnly, ashWednesday)) return { mystery: "sorrowful", emoji: "🖤", label: "Ash Wednesday", reason: "Ash Wednesday — Sorrowful Mysteries begin the season of Lent." };
+      if (sameDay(dateOnly, pentecost)) return { mystery: "glorious", emoji: "🔥", label: "Pentecost Sunday", reason: "Pentecost — Glorious Mysteries celebrate the Descent of the Holy Spirit!" };
+      if (sameDay(dateOnly, ascension)) return { mystery: "glorious", emoji: "☁️", label: "Ascension", reason: "Feast of the Ascension — Glorious Mysteries." };
+      if (dateOnly > easter && dateOnly <= easterOctaveEnd) return { mystery: "glorious", emoji: "✨", label: "Easter Octave", reason: "Easter Octave — Glorious Mysteries celebrate the risen Christ." };
+      if (m === 3 && d === 25) return { mystery: "joyful", emoji: "🕊️", label: "The Annunciation", reason: "Solemnity of the Annunciation — Joyful Mysteries." };
+      if (m === 8 && d === 15) return { mystery: "glorious", emoji: "👑", label: "Assumption of Mary", reason: "Solemnity of the Assumption — Glorious Mysteries." };
+      if (m === 11 && d === 1) return { mystery: "glorious", emoji: "😇", label: "All Saints' Day", reason: "All Saints' Day — Glorious Mysteries." };
+      if (m === 12 && d === 8) return { mystery: "joyful", emoji: "💙", label: "Immaculate Conception", reason: "Solemnity of the Immaculate Conception — Joyful Mysteries." };
+      if (m === 10 && d === 7) return { mystery: "glorious", emoji: "📿", label: "Our Lady of the Rosary", reason: "Feast of Our Lady of the Rosary!" };
+
+      if (dow === 0 && dateOnly >= advent1 && dateOnly < new Date(y, 11, 25)) return { mystery: "joyful", emoji: "🕯️", label: "Sunday of Advent", reason: "Sunday of Advent — Joyful Mysteries are traditionally prayed on Advent Sundays." };
+      if (dow === 0 && dateOnly > ashWednesday && dateOnly < easter) return { mystery: "sorrowful", emoji: "💜", label: "Sunday of Lent", reason: "Sunday of Lent — Sorrowful Mysteries are traditionally prayed on Lenten Sundays." };
+
+      const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const weekMap = {
+        0: { mystery: "glorious", emoji: "✨", reason: "Sunday — Traditional day for the Glorious Mysteries." },
+        1: { mystery: "joyful", emoji: "🌟", reason: "Monday — Traditional day for the Joyful Mysteries." },
+        2: { mystery: "sorrowful", emoji: "🕊️", reason: "Tuesday — Traditional day for the Sorrowful Mysteries." },
+        3: { mystery: "glorious", emoji: "✨", reason: "Wednesday — Traditional day for the Glorious Mysteries." },
+        4: { mystery: "luminous", emoji: "☀️", reason: "Thursday — Traditional day for the Luminous Mysteries." },
+        5: { mystery: "sorrowful", emoji: "🕊️", reason: "Friday — Traditional day for the Sorrowful Mysteries." },
+        6: { mystery: "joyful", emoji: "🌟", reason: "Saturday — Traditional day for the Joyful Mysteries." }
+      };
+
+      return { mystery: weekMap[dow].mystery, emoji: weekMap[dow].emoji, label: dayNames[dow], reason: weekMap[dow].reason };
+    }
+
+    // =========================================================================
+    // 3. ROSARY STEP SEQUENCE
+    // =========================================================================
+    function buildSteps() {
+      const steps = [];
+      steps.push({
+        beadId: "crucifix",
+        location: "Opening · Crucifix",
+        prayerKey: "signOfCrossOpen",
+        signCross: {
+          title: "Begin with the Sign of the Cross",
+          desc: "Hold the Crucifix, make the Sign of the Cross, and bind any special intentions you are praying for today."
+        },
+        showIntentions: true
+      });
+      steps.push({ beadId: "crucifix", location: "Opening · Crucifix", prayerKey: "creed" });
+      steps.push({ beadId: "pendant_of", location: "Opening · First Large Bead", prayerKey: "ourFather" });
+
+      const virtues = ["For an increase in Faith", "For an increase in Hope", "For an increase in Charity"];
+      for (let i = 0; i < 3; i++) {
+        steps.push({
+          beadId: `pendant_hm_${i}`,
+          location: `Opening · Hail Mary ${i + 1} of 3`,
+          prayerKey: "hailMary",
+          customNote: `Traditionally offered ${virtues[i]}.`
+        });
+      }
+
+      steps.push({ beadId: "medal", location: "Opening · Centerpiece Medal", prayerKey: "gloryBe" });
+
+      for (let d = 0; d < 5; d++) {
+        steps.push({ beadId: `d${d}_of`, location: `Decade ${d + 1} of 5 · Mystery & Our Father`, prayerKey: "ourFather", decadeIndex: d });
+        for (let b = 0; b < 10; b++) {
+          steps.push({ beadId: `d${d}_hm_${b}`, location: `Decade ${d + 1} of 5 · Hail Mary ${b + 1} of 10`, prayerKey: "hailMary", decadeIndex: d });
+        }
+        steps.push({ beadId: `d${d}_hm_9`, location: `Decade ${d + 1} of 5 · Closing Decade`, prayerKey: "fatima", decadeIndex: d });
+      }
+
+      steps.push({ beadId: "medal", location: "Closing · Centerpiece Medal", prayerKey: "hailHolyQueen" });
+      steps.push({
+        beadId: "crucifix",
+        location: "Closing · Crucifix",
+        prayerKey: "concludingPrayer",
+        signCross: {
+          title: "Finish with the Sign of the Cross",
+          desc: "After the concluding prayer, make the Sign of the Cross to seal your Rosary."
+        }
+      });
+      return steps;
+    }
+
+    const STEPS = buildSteps();
+
+    // =========================================================================
+    // 4. STATE
+    // =========================================================================
+    const state = {
+      currentStep: 0,
+      selectedDate: new Date(),
+      isCustomDate: false,
+      liturgicalInfo: null,
+      mysterySet: "joyful",
+      theme: "olive",
+      soundEnabled: true,
+      rosaryOnly: false,
+      isZoomedIntoBead: false,
+      intentions: [],
+      audioCtx: null
+    };
+
+    try {
+      const saved = localStorage.getItem("rosary_intentions_v1");
+      if (saved) state.intentions = JSON.parse(saved);
+    } catch (_) {}
+
+    // =========================================================================
+    // 5. PROCEDURAL REALISTIC TEXTURES + THREE.JS 3D ROSARY SCENE
+    // =========================================================================
+    const THEMES = {
+      olive: { bead: 0x9c6631, largeBead: 0x734419, metal: 0xd9b34a, cross: 0x633712, grain: "#4a270b", sheen: 0.35, metalness: 0.08 },
+      pearl: { bead: 0xf7f2e8, largeBead: 0xebe2d0, metal: 0xe8c45e, cross: 0xe8c45e, grain: "#dfd4be", sheen: 0.14, metalness: 0.18 },
+      lapis: { bead: 0x1e40af, largeBead: 0x172554, metal: 0xd1d5db, cross: 0xcbd5e1, grain: "#eab308", sheen: 0.28, metalness: 0.12 },
+      rose:  { bead: 0x881d1d, largeBead: 0x5c0f0f, metal: 0xd97757, cross: 0x450a0a, grain: "#2e0505", sheen: 0.32, metalness: 0.08 }
+    };
+
+    function createProceduralBeadTexture(themeKey) {
+      const t = THEMES[themeKey];
+      const canvas = document.createElement("canvas");
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+
+      const baseHex = "#" + t.bead.toString(16).padStart(6, "0");
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      if (themeKey === "olive" || themeKey === "rose") {
+        // Organic wood grain lines
+        ctx.strokeStyle = t.grain;
+        ctx.globalAlpha = 0.25;
+        for (let i = 0; i < 42; i++) {
+          ctx.lineWidth = 1 + Math.random() * 2.5;
+          ctx.beginPath();
+          const y0 = Math.random() * 256;
+          ctx.moveTo(0, y0);
+          ctx.bezierCurveTo(85, y0 + (Math.random() - 0.5) * 36, 170, y0 + (Math.random() - 0.5) * 36, 256, y0 + (Math.random() - 0.5) * 18);
+          ctx.stroke();
+        }
+      } else if (themeKey === "lapis") {
+        // Stone marbling + subtle gold pyrite flecks
+        ctx.fillStyle = "#0f172a";
+        ctx.globalAlpha = 0.22;
+        for (let i = 0; i < 24; i++) {
+          ctx.beginPath();
+          ctx.arc(Math.random() * 256, Math.random() * 256, 8 + Math.random() * 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = t.grain;
+        ctx.globalAlpha = 0.55;
+        for (let i = 0; i < 38; i++) {
+          ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+        }
+      } else if (themeKey === "pearl") {
+        // Soft mother-of-pearl iridescence
+        const grad = ctx.createRadialGradient(100, 90, 12, 128, 128, 130);
+        grad.addColorStop(0, "rgba(255,255,255,0.65)");
+        grad.addColorStop(0.55, "rgba(248,238,225,0.2)");
+        grad.addColorStop(1, "rgba(218,200,220,0.35)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 256);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.08, 100);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    container.appendChild(renderer.domElement);
+
+    // Rich sanctuary lighting for realistic specular & depth
+    const ambientLight = new THREE.AmbientLight(0xfff4e0, 0.62);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffe6bd, 1.35);
+    keyLight.position.set(4.5, 8.5, 7.5);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.5);
+    fillLight.position.set(-6, 1, 4);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xfbbf24, 0.65);
+    rimLight.position.set(-4, -5, -6);
+    scene.add(rimLight);
+
+    const activeGlowLight = new THREE.PointLight(0xffcf70, 2.2, 4.2);
+    scene.add(activeGlowLight);
+
+    // Floating warm sanctuary dust
+    const particleGeo = new THREE.BufferGeometry();
+    const particleCount = 85;
+    const pPositions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      pPositions[i * 3] = (Math.random() - 0.5) * 15;
+      pPositions[i * 3 + 1] = (Math.random() - 0.5) * 15;
+      pPositions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1;
+    }
+    particleGeo.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
+    const particleMat = new THREE.PointsMaterial({ color: 0xfde68a, size: 0.04, transparent: true, opacity: 0.4 });
+    const particles = new THREE.Points(particleGeo, particleMat);
+    scene.add(particles);
+
+    // Rosary Root Group (handles physical pendulum sway & tilt)
+    const rosaryPivot = new THREE.Group();
+    rosaryPivot.position.set(0, 4.2, 0); // Hang from top of loop!
+    scene.add(rosaryPivot);
+
+    const rosaryGroup = new THREE.Group();
+    rosaryGroup.position.set(0, -4.2, 0);
+    rosaryPivot.add(rosaryGroup);
+
+    const beadRegistry = {}; // beadId -> { mesh, baseType, localPos, firstStepIndex }
+    const interactiveMeshes = [];
+    const chainMeshes = [];
+    const links = [];
+    let currentBeadTexture = createProceduralBeadTexture(state.theme);
+
+    // Subtle glowing ring around active bead
+    const haloGeo = new THREE.TorusGeometry(0.26, 0.018, 16, 48);
+    const haloMat = new THREE.MeshBasicMaterial({ color: 0xfcd34d, transparent: true, opacity: 0.85 });
+    const activeHalo = new THREE.Mesh(haloGeo, haloMat);
+    rosaryGroup.add(activeHalo);
+
+    function createBeadMaterial(type) {
+      const t = THEMES[state.theme];
+      if (type === "metal") {
+        return new THREE.MeshStandardMaterial({ color: t.metal, metalness: 0.88, roughness: 0.2 });
+      }
+      if (type === "cross") {
+        return new THREE.MeshStandardMaterial({
+          color: t.cross,
+          map: state.theme === "olive" || state.theme === "rose" ? currentBeadTexture : null,
+          metalness: state.theme === "pearl" || state.theme === "lapis" ? 0.6 : 0.15,
+          roughness: 0.35
+        });
+      }
+      return new THREE.MeshStandardMaterial({
+        color: type === "large" ? t.largeBead : 0xffffff,
+        map: currentBeadTexture,
+        bumpMap: currentBeadTexture,
+        bumpScale: 0.015,
+        metalness: t.metalness,
+        roughness: t.sheen
+      });
+    }
+
+    function addChainLinkSegment(p1, p2) {
+      const dir = p2.clone().sub(p1);
+      const dist = dir.length();
+      if (dist < 0.04) return;
+      const mat = createBeadMaterial("metal");
+      // Main wire
+      const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, dist, 8), mat);
+      wire.position.copy(p1).add(p2).multiplyScalar(0.5);
+      wire.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      rosaryGroup.add(wire);
+      chainMeshes.push(wire);
+      const link = { wire, a: p1.clone(), b: p2.clone(), len: dist, ring: null };
+      links.push(link);
+
+      // Small metallic link bead in the middle of longer spans
+      if (dist > 0.28) {
+        const mid = p1.clone().add(p2).multiplyScalar(0.5);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.01, 8, 16), mat);
+        ring.position.copy(mid);
+        ring.rotation.y = Math.random() * Math.PI;
+        rosaryGroup.add(ring);
+        chainMeshes.push(ring);
+        link.ring = ring;
+      }
+    }
+
+    function addBeadCaps(pos, dirVec, radius) {
+      const mat = createBeadMaterial("metal");
+      const capGeo = new THREE.ConeGeometry(radius * 0.72, radius * 0.45, 16, 1, true);
+      const cap1 = new THREE.Mesh(capGeo, mat);
+      const cap2 = new THREE.Mesh(capGeo, mat);
+      const n = dirVec.clone().normalize();
+      cap1.position.copy(pos).addScaledVector(n, radius * 0.82);
+      cap1.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), n);
+      cap2.position.copy(pos).addScaledVector(n, -radius * 0.82);
+      cap2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+      rosaryGroup.add(cap1, cap2);
+      chainMeshes.push(cap1, cap2);
+    }
+
+    function registerBead(beadId, mesh, baseType, pos) {
+      const firstIdx = STEPS.findIndex(s => s.beadId === beadId);
+      mesh.userData = { beadId, stepIndex: firstIdx >= 0 ? firstIdx : 0 };
+      beadRegistry[beadId] = { mesh, baseType, localPos: pos.clone(), stepIndex: mesh.userData.stepIndex };
+      interactiveMeshes.push(mesh);
+    }
+
+    function buildRosaryGeometry() {
+      const loopBeads = [];
+      const totalLoopPositions = 56;
+      const rx = 2.55;
+      const ry = 2.95;
+      const centerY = 1.25;
+
+      for (let i = 0; i < totalLoopPositions; i++) {
+        const t = (i / totalLoopPositions) * Math.PI * 2;
+        const angle = -Math.PI / 2 - t;
+        const pinch = 1 - 0.13 * Math.pow(Math.max(0, -Math.sin(angle)), 2);
+        const x = Math.cos(angle) * rx * pinch;
+        const y = centerY + Math.sin(angle) * ry;
+        const z = Math.sin(t * 2) * 0.09;
+        loopBeads.push(new THREE.Vector3(x, y, z));
+      }
+
+      // 1. Sculpted Centerpiece Medal
+      const medalPos = loopBeads[0];
+      const medalGroup = new THREE.Group();
+      medalGroup.position.copy(medalPos);
+      const medalRim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.032, 14, 32), createBeadMaterial("metal"));
+      const medalDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 28), createBeadMaterial("metal"));
+      medalDisc.rotation.x = Math.PI / 2;
+      const medalRelief = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.085, 24), createBeadMaterial("large"));
+      medalRelief.rotation.x = Math.PI / 2;
+      medalGroup.add(medalRim, medalDisc, medalRelief);
+      rosaryGroup.add(medalGroup);
+      chainMeshes.medalCentre = medalRelief;
+      chainMeshes.push(medalRim);
+      registerBead("medal", medalDisc, "metal", medalPos);
+
+      // 2. 5 Decades around the loop
+      const smallGeo = new THREE.SphereGeometry(0.125, 26, 26);
+      const largeGeo = new THREE.SphereGeometry(0.175, 28, 28);
+
+      let prevPos = medalPos;
+      let idx = 1;
+      for (let d = 0; d < 5; d++) {
+        const ofPos = loopBeads[idx++];
+        const ofMesh = new THREE.Mesh(largeGeo, createBeadMaterial("large"));
+        ofMesh.position.copy(ofPos);
+        rosaryGroup.add(ofMesh);
+        registerBead(`d${d}_of`, ofMesh, "large", ofPos);
+        addBeadCaps(ofPos, ofPos.clone().sub(prevPos), 0.175);
+        addChainLinkSegment(prevPos, ofPos);
+        prevPos = ofPos;
+
+        for (let b = 0; b < 10; b++) {
+          const hmPos = loopBeads[idx++];
+          const hmMesh = new THREE.Mesh(smallGeo, createBeadMaterial("small"));
+          hmMesh.position.copy(hmPos);
+          rosaryGroup.add(hmMesh);
+          registerBead(`d${d}_hm_${b}`, hmMesh, "small", hmPos);
+          addChainLinkSegment(prevPos, hmPos);
+          prevPos = hmPos;
+        }
+      }
+      addChainLinkSegment(prevPos, medalPos);
+
+      // 3. Pendant Tail
+      const pTop = medalPos.clone();
+      const hmPositions = [
+        new THREE.Vector3(0, pTop.y - 0.56, 0.02),
+        new THREE.Vector3(0, pTop.y - 0.90, 0.03),
+        new THREE.Vector3(0, pTop.y - 1.24, 0.03)
+      ];
+      const ofPendantPos = new THREE.Vector3(0, pTop.y - 1.68, 0.02);
+      const crucifixPos = new THREE.Vector3(0, pTop.y - 2.62, 0.02);
+
+      const orderedHmPos = [hmPositions[2], hmPositions[1], hmPositions[0]];
+      let chainPrev = pTop;
+      for (let i = 2; i >= 0; i--) {
+        const pos = orderedHmPos[i];
+        const m = new THREE.Mesh(smallGeo, createBeadMaterial("small"));
+        m.position.copy(pos);
+        rosaryGroup.add(m);
+        registerBead(`pendant_hm_${i}`, m, "small", pos);
+        addChainLinkSegment(chainPrev, pos);
+        chainPrev = pos;
+      }
+
+      const pOfMesh = new THREE.Mesh(largeGeo, createBeadMaterial("large"));
+      pOfMesh.position.copy(ofPendantPos);
+      rosaryGroup.add(pOfMesh);
+      registerBead("pendant_of", pOfMesh, "large", ofPendantPos);
+      addBeadCaps(ofPendantPos, new THREE.Vector3(0, 1, 0), 0.175);
+      addChainLinkSegment(chainPrev, ofPendantPos);
+
+      // 4. Realistic Sculpted Crucifix
+      const crossGroup = new THREE.Group();
+      crossGroup.position.copy(crucifixPos);
+
+      const crossMat = createBeadMaterial("cross");
+      const metalMat = createBeadMaterial("metal");
+
+      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.02, 0.085), crossMat);
+      const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.15, 0.085), crossMat);
+      hBar.position.y = 0.17;
+
+      // Flared brass/silver end caps on cross tips
+      const tipV = new THREE.BoxGeometry(0.19, 0.06, 0.105);
+      const tipH = new THREE.BoxGeometry(0.06, 0.19, 0.105);
+      const topCap = new THREE.Mesh(tipV, metalMat); topCap.position.y = 0.51;
+      const botCap = new THREE.Mesh(tipV, metalMat); botCap.position.y = -0.51;
+      const leftCap = new THREE.Mesh(tipH, metalMat); leftCap.position.set(-0.33, 0.17, 0);
+      const rightCap = new THREE.Mesh(tipH, metalMat); rightCap.position.set(0.33, 0.17, 0);
+
+      // INRI scroll & sculpted Corpus silhouette
+      const inri = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.10), metalMat);
+      inri.position.set(0, 0.36, 0.01);
+      const corpusBody = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.025, 0.44, 10), metalMat);
+      corpusBody.position.set(0, 0.02, 0.055);
+      const corpusHead = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 12), metalMat);
+      corpusHead.position.set(0, 0.25, 0.06);
+      const corpusArms = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.44, 8), metalMat);
+      corpusArms.rotation.z = Math.PI / 2;
+      corpusArms.position.set(0, 0.17, 0.052);
+
+      // Top jump ring
+      const jumpRing = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.014, 10, 20), metalMat);
+      jumpRing.position.set(0, 0.56, 0);
+
+      crossGroup.add(vBar, hBar, topCap, botCap, leftCap, rightCap, inri, corpusBody, corpusHead, corpusArms, jumpRing);
+      rosaryGroup.add(crossGroup);
+      chainMeshes.push(topCap, botCap, leftCap, rightCap, inri, corpusBody, corpusHead, corpusArms, jumpRing);
+
+      addChainLinkSegment(ofPendantPos, new THREE.Vector3(0, crucifixPos.y + 0.56, 0.02));
+      registerBead("crucifix", vBar, "cross", crucifixPos);
+      hBar.userData = vBar.userData;
+      interactiveMeshes.push(hBar);
+    }
+
+    buildRosaryGeometry();
+
+    // Physics: each bead is a weight joined to its neighbours by fixed-length chain
+    const nodes = {};
+    Object.entries(beadRegistry).forEach(([id, e]) => {
+      nodes[id] = { rest: e.localPos.clone(), p: e.localPos.clone(), old: e.localPos.clone() };
+    });
+    const loop = ["medal"];
+    for (let d = 0; d < 5; d++) { loop.push(`d${d}_of`); for (let b = 0; b < 10; b++) loop.push(`d${d}_hm_${b}`); }
+    const tail = ["medal", "pendant_hm_2", "pendant_hm_1", "pendant_hm_0", "pendant_of", "crucifix"];
+    const joints = [];
+    const join = (a, b) => joints.push([nodes[a], nodes[b], nodes[a].rest.distanceTo(nodes[b].rest)]);
+    loop.forEach((id, i) => join(id, loop[(i + 1) % loop.length]));
+    for (let i = 1; i < tail.length; i++) join(tail[i - 1], tail[i]);
+    [loop.concat("medal"), tail].forEach(line => line.forEach((id, i) => {
+      if (nodes[id].prev) return;
+      nodes[id].prev = nodes[line[Math.max(0, i - 1)]];
+      nodes[id].next = nodes[line[Math.min(line.length - 1, i + 1)]];
+    }));
+    const nearest = v => Object.values(nodes).reduce((m, n) => n.rest.distanceToSquared(v) < m.rest.distanceToSquared(v) ? n : m);
+    const bind = v => { const n = nearest(v); return { n, off: v.clone().sub(n.rest) }; };
+    const wires = new Set(links.flatMap(l => [l.wire, l.ring]));
+    const riders = rosaryGroup.children.filter(o => o !== activeHalo && !wires.has(o))
+      .map(o => ({ o, ...bind(o.position), q: o.quaternion.clone() }));
+    links.forEach(l => { l.ea = bind(l.a); l.eb = bind(l.b); });
+    links[links.length - 1].eb = { n: nodes.crucifix, off: links[links.length - 1].b.clone().sub(nodes.crucifix.rest) };
+
+    let held = null;
+    const heldTarget = new THREE.Vector3();
+    const UP = new THREE.Vector3(0, 1, 0);
+    const place = e => e.n.p.clone().add(e.off.clone().applyQuaternion(e.n.turn));
+
+    function stepPhysics() {
+      const all = Object.values(nodes);
+      // Held: real weight takes over. Released: it swings, then settles back into a readable loop.
+      const gravity = held ? 0.007 : 0, memory = held ? 0.0015 : 0.025;
+      all.forEach(n => {
+        const v = n.p.clone().sub(n.old).multiplyScalar(0.93);
+        n.old.copy(n.p);
+        n.p.add(v).addScaledVector(n.rest.clone().sub(n.p), memory);
+        n.p.y -= gravity;
+      });
+      for (let k = 0; k < 24; k++) {
+        if (held) held.p.copy(heldTarget);
+        joints.forEach(([a, b, len]) => {
+          const d = b.p.clone().sub(a.p), L = d.length() || 1;
+          const wa = a === held ? 0 : 1, wb = b === held ? 0 : 1;
+          d.multiplyScalar((L - len) / L / (wa + wb || 1));
+          a.p.addScaledVector(d, wa);
+          b.p.addScaledVector(d, -wb);
+        });
+      }
+      all.forEach(n => {
+        n.turn = (n.turn || new THREE.Quaternion()).setFromUnitVectors(
+          n.next.rest.clone().sub(n.prev.rest).normalize(), n.next.p.clone().sub(n.prev.p).normalize());
+      });
+      riders.forEach(r => { r.o.position.copy(place(r)); r.o.quaternion.copy(r.n.turn).multiply(r.q); });
+      links.forEach(l => {
+        const a = place(l.ea), b = place(l.eb), d = b.clone().sub(a);
+        l.wire.position.copy(a).add(b).multiplyScalar(0.5);
+        l.wire.scale.y = d.length() / l.len;
+        l.wire.quaternion.setFromUnitVectors(UP, d.normalize());
+        if (l.ring) l.ring.position.copy(l.wire.position);
+      });
+      const cur = nodes[STEPS[state.currentStep].beadId];
+      activeHalo.position.copy(cur.p);
+      activeGlowLight.position.copy(cur.p).z += 1.1;
+    }
+
+    function applyThemeColors() {
+      const t = THEMES[state.theme];
+      currentBeadTexture = createProceduralBeadTexture(state.theme);
+      chainMeshes.forEach(m => m.material.color.setHex(t.metal));
+      Object.values(beadRegistry).forEach(entry => {
+        const mat = entry.mesh.material;
+        if (entry.baseType === "metal") {
+          mat.color.setHex(t.metal);
+        } else if (entry.baseType === "cross") {
+          mat.color.setHex(t.cross);
+          mat.map = (state.theme === "olive" || state.theme === "rose") ? currentBeadTexture : null;
+          mat.needsUpdate = true;
+        } else {
+          mat.color.setHex(entry.baseType === "large" ? t.largeBead : 0xffffff);
+          mat.map = currentBeadTexture;
+          mat.bumpMap = currentBeadTexture;
+          mat.metalness = t.metalness;
+          mat.roughness = t.sheen;
+          mat.needsUpdate = true;
+        }
+      });
+      const c = chainMeshes.medalCentre.material;
+      c.color.setHex(t.largeBead); c.map = c.bumpMap = currentBeadTexture; c.needsUpdate = true;
+      updateBeadHighlights();
+    }
+
+    function updateBeadHighlights() {
+      const current = STEPS[state.currentStep];
+      const activeId = current.beadId;
+      const completedIds = new Set();
+      for (let i = 0; i < state.currentStep; i++) {
+        completedIds.add(STEPS[i].beadId);
+      }
+
+      Object.entries(beadRegistry).forEach(([id, entry]) => {
+        const mat = entry.mesh.material;
+        if (id === activeId) {
+          mat.emissive.setHex(0xf59e0b);
+          mat.emissiveIntensity = 0.78;
+        } else if (completedIds.has(id)) {
+          mat.emissive.setHex(0x92400e);
+          mat.emissiveIntensity = 0.25;
+        } else {
+          mat.emissive.setHex(0x000000);
+          mat.emissiveIntensity = 0;
+        }
+      });
+
+      const activeEntry = beadRegistry[activeId];
+      if (activeEntry) {
+        activeHalo.position.copy(activeEntry.localPos);
+        const scale = activeId === "crucifix" ? 2.1 : activeId === "medal" ? 1.3 : 0.85;
+        activeHalo.scale.set(scale, scale, scale);
+        activeGlowLight.position.set(activeEntry.localPos.x, activeEntry.localPos.y, activeEntry.localPos.z + 1.1);
+      }
+    }
+
+    // Camera Orbit, Zoom & Physical Sway State
+    const FULL_TARGET = new THREE.Vector3(0, -0.15, 0);
+    const FULL_RADIUS = 10.6; // Bigger, closer framing!
+    let camTheta = 0;
+    let camPhi = 0.05;
+    let camRadius = FULL_RADIUS;
+    let camTarget = FULL_TARGET.clone();
+    let desiredTarget = FULL_TARGET.clone();
+    let desiredRadius = FULL_RADIUS;
+
+    // Gentle pendulum sway physics
+    let swayVelocity = 0;
+    let swayAngle = 0;
+
+    function zoomToBead(beadId) {
+      const entry = beadRegistry[beadId];
+      if (!entry) return;
+      // Convert localPos into world space accounting for rosaryPivot
+      const worldPos = entry.localPos.clone();
+      entry.mesh.getWorldPosition(worldPos);
+      desiredTarget.copy(worldPos);
+      desiredRadius = beadId === "crucifix" ? 2.65 : beadId === "medal" ? 2.25 : 1.85;
+      state.isZoomedIntoBead = true;
+      document.getElementById("btn-zoom-out-bead").classList.remove("hidden");
+      swayVelocity += (Math.random() - 0.5) * 0.025;
+      updateFloatingPrayerCard();
+    }
+
+    function zoomOutToFullRosary() {
+      desiredTarget.copy(FULL_TARGET);
+      desiredRadius = FULL_RADIUS;
+      camTheta = 0;
+      camPhi = 0.05;
+      state.isZoomedIntoBead = false;
+      document.getElementById("btn-zoom-out-bead").classList.add("hidden");
+      document.getElementById("floating-bead-prayer").classList.add("hidden");
+    }
+
+    function updateCameraPosition() {
+      camTarget.lerp(desiredTarget, 0.11);
+      camRadius += (desiredRadius - camRadius) * 0.11;
+      const x = camTarget.x + camRadius * Math.sin(camTheta) * Math.cos(camPhi);
+      const y = camTarget.y + camRadius * Math.sin(camPhi);
+      const z = camTarget.z + camRadius * Math.cos(camTheta) * Math.cos(camPhi);
+      camera.position.set(x, y, z);
+      camera.lookAt(camTarget);
+    }
+
+    // Pointer Drag, Pinch Zoom & Raycaster Click
+    let isDragging = false;
+    let dragDistance = 0;
+    let prevPointer = { x: 0, y: 0 };
+    let activePointers = new Map();
+    let prevPinchDist = null;
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    const grabPlane = new THREE.Plane(), grabOffset = new THREE.Vector3();
+    function castAt(e) {
+      const r = renderer.domElement.getBoundingClientRect();
+      pointerNDC.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      raycaster.setFromCamera(pointerNDC, camera);
+      return raycaster.intersectObjects(interactiveMeshes, false);
+    }
+    window.addEventListener("pointercancel", e => { activePointers.delete(e.pointerId); held = null; isDragging = false; });
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        isDragging = true;
+        dragDistance = 0;
+        prevPointer = { x: e.clientX, y: e.clientY };
+        const hit = castAt(e)[0];
+        if (hit) {
+          held = nodes[hit.object.userData.beadId];
+          heldTarget.copy(held.p);
+          grabPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), hit.point);
+          grabOffset.copy(held.p).sub(rosaryGroup.worldToLocal(hit.point.clone()));
+        }
+      } else {
+        held = null;
+        isDragging = false;
+        prevPinchDist = null;
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (prevPinchDist !== null) {
+          const delta = prevPinchDist - dist;
+          desiredRadius = Math.max(1.5, Math.min(18.0, desiredRadius + delta * 0.025));
+        }
+        prevPinchDist = dist;
+        return;
+      }
+      if (!isDragging) return;
+      const dx = e.clientX - prevPointer.x;
+      const dy = e.clientY - prevPointer.y;
+      dragDistance += Math.hypot(dx, dy);
+      if (held) {
+        castAt(e);
+        const p = raycaster.ray.intersectPlane(grabPlane, new THREE.Vector3());
+        if (p && dragDistance > 6) heldTarget.copy(rosaryGroup.worldToLocal(p)).add(grabOffset);
+        prevPointer = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      camTheta -= dx * 0.007;
+      camPhi = Math.max(-1.0, Math.min(1.0, camPhi + dy * 0.007));
+      swayVelocity += dx * 0.00035;
+      prevPointer = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) prevPinchDist = null;
+      held = null;
+      if (!isDragging) return;
+      isDragging = false;
+
+      if (dragDistance < 6) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          const hits = raycaster.intersectObjects(interactiveMeshes, false);
+          if (hits.length > 0) {
+            const hitObj = hits[0].object;
+            const beadId = hitObj.userData.beadId;
+            const ahead = STEPS.findIndex((s, i) => i >= state.currentStep && s.beadId === beadId);
+            const stepIdx = ahead >= 0 ? ahead : hitObj.userData.stepIndex;
+            if (typeof stepIdx === "number") {
+              goToStep(stepIdx);
+              zoomToBead(beadId);
+            }
+          } else if (state.isZoomedIntoBead) {
+            zoomOutToFullRosary();
+          }
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      desiredRadius = Math.max(1.5, Math.min(18.0, desiredRadius + e.deltaY * 0.006));
+    }, { passive: false });
+
+    function handleResize() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w === 0 || h === 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener("resize", handleResize);
+
+    // Animation Loop (Lifelike pendulum + gentle sway)
+    function animate(time) {
+      requestAnimationFrame(animate);
+      const t = time * 0.001;
+
+      // Damped harmonic pendulum sway + gentle ambient breeze
+      const ambientWave = Math.sin(t * 0.65) * 0.025;
+      const spring = -0.02 * swayAngle;
+      swayVelocity = (swayVelocity + spring) * 0.94;
+      swayAngle += swayVelocity;
+
+      rosaryPivot.rotation.z = ambientWave + swayAngle;
+      rosaryPivot.rotation.y = Math.sin(t * 0.42) * 0.08;
+      rosaryPivot.rotation.x = Math.cos(t * 0.35) * 0.025;
+
+      activeHalo.material.opacity = 0.5 + Math.sin(t * 3.5) * 0.35;
+      particles.rotation.y = t * 0.02;
+
+      stepPhysics();
+      updateCameraPosition();
+      renderer.render(scene, camera);
+    }
+    animate(0);
+
+    // =========================================================================
+    // 6. AUDIO CHIME
+    // =========================================================================
+    function playBeadChime(isMajor) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+        const now = state.audioCtx.currentTime;
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(isMajor ? 528 : 660, now);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 7. UI RENDERING & ROSARY-ONLY VIEW
+    // =========================================================================
+    function renderDateAndMysteries() {
+      const info = analyzeLiturgicalDate(state.selectedDate);
+      state.liturgicalInfo = info;
+      state.mysterySet = info.mystery;
+
+      document.getElementById("mystery-select").value = state.mysterySet;
+      const dateStr = state.selectedDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      document.getElementById("liturgical-subtitle").textContent = `${dateStr} · ${MYSTERIES[state.mysterySet].name}`;
+      document.getElementById("special-day-emoji").textContent = info.emoji;
+      document.getElementById("date-btn-label").textContent = state.isCustomDate ? info.label : "Today";
+      document.getElementById("banner-icon").textContent = info.emoji;
+      document.getElementById("banner-text").textContent = info.reason;
+      document.getElementById("btn-banner-reset-today").classList.toggle("hidden", !state.isCustomDate);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function saveIntentions() {
+      try { localStorage.setItem("rosary_intentions_v1", JSON.stringify(state.intentions)); } catch (_) {}
+    }
+
+    function renderIntentions() {
+      const list = document.getElementById("active-intentions-list");
+      const pillText = document.getElementById("pinned-intention-text");
+      const pinnedBar = document.getElementById("pinned-intentions-bar");
+      const step = STEPS[state.currentStep];
+
+      if (state.intentions.length === 0) {
+        list.classList.add("hidden");
+        list.innerHTML = "";
+        pinnedBar.classList.add("hidden");
+        return;
+      }
+
+      list.classList.remove("hidden");
+      pillText.textContent = state.intentions.length === 1
+        ? state.intentions[0]
+        : `${state.intentions.length} Special Intentions Bound`;
+
+      if (!step.showIntentions) pinnedBar.classList.remove("hidden");
+
+      list.innerHTML = state.intentions.map((text, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-amber-500/20 text-amber-100 border border-amber-400/30">
+          <span>${escapeHtml(text)}</span>
+          <button type="button" data-remove-intent="${idx}" class="text-amber-300 hover:text-white font-bold">×</button>
+        </span>
+      `).join("");
+
+      list.querySelectorAll("[data-remove-intent]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.intentions.splice(Number(btn.getAttribute("data-remove-intent")), 1);
+          saveIntentions();
+          renderIntentions();
+        });
+      });
+    }
+
+    function updateFloatingPrayerCard() {
+      const floatCard = document.getElementById("floating-bead-prayer");
+      if (!state.rosaryOnly || !state.isZoomedIntoBead) {
+        floatCard.classList.add("hidden");
+        return;
+      }
+      const step = STEPS[state.currentStep];
+      const prayer = PRAYERS[step.prayerKey];
+      document.getElementById("float-location").textContent = step.location;
+      document.getElementById("float-title").textContent = prayer.title;
+      document.getElementById("float-text").textContent = prayer.text;
+      document.getElementById("float-step-count").textContent = `${state.currentStep + 1} / ${STEPS.length}`;
+
+      const fm = document.getElementById("float-mystery-line");
+      if (typeof step.decadeIndex === "number") {
+        const setObj = MYSTERIES[state.mysterySet];
+        const mItem = setObj.items[step.decadeIndex];
+        document.getElementById("float-mystery-title").textContent = `${setObj.name} · ${mItem.title}`;
+        document.getElementById("float-mystery-virtue").textContent = `✦ ${mItem.virtue}`;
+        document.getElementById("float-mystery-verse").textContent = `${mItem.verse} (${mItem.scripture})`;
+        document.getElementById("float-mystery-quote").textContent = `${mItem.quote} ${mItem.quoteAuthor}`;
+        fm.classList.remove("hidden");
+      } else {
+        fm.classList.add("hidden");
+      }
+      floatCard.classList.remove("hidden");
+    }
+
+    function renderStep() {
+      const step = STEPS[state.currentStep];
+      const prayer = PRAYERS[step.prayerKey];
+
+      document.getElementById("step-location-label").textContent = step.location;
+      document.getElementById("step-counter").textContent = `Step ${state.currentStep + 1} of ${STEPS.length}`;
+      document.getElementById("progress-bar").style.width = `${((state.currentStep + 1) / STEPS.length) * 100}%`;
+
+      const scBanner = document.getElementById("sign-cross-banner");
+      if (step.signCross) {
+        scBanner.classList.remove("hidden");
+        document.getElementById("sign-cross-title").textContent = step.signCross.title;
+        document.getElementById("sign-cross-desc").textContent = step.signCross.desc;
+      } else {
+        scBanner.classList.add("hidden");
+      }
+
+      const intBox = document.getElementById("intentions-box");
+      intBox.classList.toggle("hidden", !step.showIntentions);
+      const pinnedBar = document.getElementById("pinned-intentions-bar");
+      pinnedBar.classList.toggle("hidden", step.showIntentions || state.intentions.length === 0);
+
+      const mCard = document.getElementById("mystery-card");
+      if (typeof step.decadeIndex === "number") {
+        const setObj = MYSTERIES[state.mysterySet];
+        const mItem = setObj.items[step.decadeIndex];
+        mCard.classList.remove("hidden");
+        document.getElementById("mystery-set-badge").textContent = setObj.name;
+        document.getElementById("mystery-scripture").textContent = mItem.scripture;
+        document.getElementById("mystery-title").textContent = mItem.title;
+        document.getElementById("mystery-verse").textContent = mItem.verse;
+        document.getElementById("mystery-meditation").textContent = mItem.meditation;
+        document.getElementById("mystery-fruit").textContent = `✦ Virtue: ${mItem.virtue}`;
+        document.getElementById("mystery-quote").textContent = mItem.quote;
+        document.getElementById("mystery-quote-author").textContent = mItem.quoteAuthor;
+      } else {
+        mCard.classList.add("hidden");
+      }
+
+      document.getElementById("prayer-bead-badge").textContent = prayer.badge;
+      document.getElementById("prayer-title").textContent = prayer.title;
+      document.getElementById("prayer-text").textContent = prayer.text;
+      document.getElementById("prayer-note").textContent = step.customNote || prayer.note;
+
+      const detour = HISTORY_DETOURS.find(h => h.id === prayer.detourId) || HISTORY_DETOURS[0];
+      document.getElementById("teaser-headline").textContent = `${detour.title} (${detour.era})`;
+      document.getElementById("btn-open-teaser").setAttribute("data-detour-id", detour.id);
+      document.getElementById("btn-inline-detour").setAttribute("data-detour-id", detour.id);
+
+      document.getElementById("btn-prev").disabled = state.currentStep === 0;
+      document.getElementById("btn-next").textContent = state.currentStep === STEPS.length - 1 ? "Finish & Restart ↻" : "Next Bead →";
+
+      updateBeadHighlights();
+      updateFloatingPrayerCard();
+    }
+
+    function goToStep(index) {
+      state.currentStep = Math.max(0, Math.min(STEPS.length - 1, index));
+      const step = STEPS[state.currentStep];
+      playBeadChime(step.prayerKey === "ourFather" || step.beadId === "crucifix");
+      renderStep();
+      if (state.isZoomedIntoBead) {
+        zoomToBead(step.beadId);
+      }
+      document.getElementById("prayer-scroll").scrollTop = 0;
+    }
+
+    function setRosaryOnlyMode(enabled) {
+      state.rosaryOnly = enabled;
+      const header = document.getElementById("main-header");
+      const panel = document.getElementById("dashboard-panel");
+      const viewport = document.getElementById("viewport-section");
+      const showDashBtn = document.getElementById("btn-show-dashboard");
+
+      if (enabled) {
+        header.classList.add("hidden");
+        panel.classList.add("hidden");
+        viewport.classList.remove("lg:w-[56%]", "h-[50vh]");
+        viewport.classList.add("w-full", "h-screen");
+        showDashBtn.classList.remove("hidden");
+      } else {
+        header.classList.remove("hidden");
+        panel.classList.remove("hidden");
+        viewport.classList.remove("w-full", "h-screen");
+        viewport.classList.add("lg:w-[56%]", "h-[50vh]");
+        showDashBtn.classList.add("hidden");
+        document.getElementById("floating-bead-prayer").classList.add("hidden");
+      }
+      setTimeout(handleResize, 20);
+      updateFloatingPrayerCard();
+    }
+
+    // History Drawer
+    function openHistoryDrawer(highlightId) {
+      const list = document.getElementById("history-topics-list");
+      list.innerHTML = HISTORY_DETOURS.map(item => {
+        const isCurrent = item.id === highlightId;
+        return `
+          <article id="detour-${item.id}" class="rounded-xl p-4 border transition ${
+            isCurrent ? "bg-amber-500/15 border-amber-400/50" : "bg-slate-800/60 border-white/10"
+          }">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">${item.era}</span>
+              ${isCurrent ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950">Current Bead</span>' : ""}
+            </div>
+            <h3 class="font-serif-display text-lg font-bold text-white">${item.title}</h3>
+            <p class="text-xs font-medium text-indigo-200 mt-0.5">${item.summary}</p>
+            <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">${item.body}</p>
+          </article>
+        `;
+      }).join("");
+
+      document.getElementById("history-drawer").classList.remove("hidden");
+      if (highlightId) {
+        const el = document.getElementById(`detour-${highlightId}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function closeHistoryDrawer() {
+      document.getElementById("history-drawer").classList.add("hidden");
+    }
+
+    // Event Listeners
+    document.getElementById("btn-next").addEventListener("click", () => {
+      goToStep(state.currentStep >= STEPS.length - 1 ? 0 : state.currentStep + 1);
+    });
+    document.getElementById("btn-prev").addEventListener("click", () => goToStep(state.currentStep - 1));
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      zoomOutToFullRosary();
+      goToStep(0);
+    });
+
+    document.getElementById("btn-float-next").addEventListener("click", () => {
+      goToStep(state.currentStep >= STEPS.length - 1 ? 0 : state.currentStep + 1);
+    });
+    document.getElementById("btn-float-prev").addEventListener("click", () => goToStep(state.currentStep - 1));
+    document.getElementById("btn-close-float-prayer").addEventListener("click", zoomOutToFullRosary);
+
+    document.getElementById("btn-rosary-only").addEventListener("click", () => setRosaryOnlyMode(true));
+    document.getElementById("btn-show-dashboard").addEventListener("click", () => setRosaryOnlyMode(false));
+    document.getElementById("btn-zoom-out-bead").addEventListener("click", zoomOutToFullRosary);
+    document.getElementById("btn-reset-cam").addEventListener("click", zoomOutToFullRosary);
+
+    document.getElementById("mystery-select").addEventListener("change", (e) => {
+      state.mysterySet = e.target.value;
+      const dateStr = state.selectedDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      document.getElementById("liturgical-subtitle").textContent = `${dateStr} · ${MYSTERIES[state.mysterySet].name}`;
+      renderStep();
+    });
+
+    document.getElementById("theme-select").addEventListener("change", (e) => {
+      state.theme = e.target.value;
+      applyThemeColors();
+    });
+
+    document.getElementById("btn-sound").addEventListener("click", (e) => {
+      state.soundEnabled = !state.soundEnabled;
+      e.currentTarget.innerHTML = state.soundEnabled
+        ? '🔔 <span class="hidden sm:inline">Chime On</span>'
+        : '🔕 <span class="hidden sm:inline">Muted</span>';
+    });
+
+    // Intentions
+    function addIntentionFromInput() {
+      const input = document.getElementById("intention-input");
+      const val = input.value.trim();
+      if (!val) return;
+      state.intentions.push(val);
+      input.value = "";
+      saveIntentions();
+      renderIntentions();
+    }
+
+    document.getElementById("btn-save-intention").addEventListener("click", addIntentionFromInput);
+    document.getElementById("intention-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addIntentionFromInput();
+    });
+
+    document.querySelectorAll(".intent-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-intent");
+        if (val && !state.intentions.includes(val)) {
+          state.intentions.push(val);
+          saveIntentions();
+          renderIntentions();
+        }
+      });
+    });
+
+    document.getElementById("btn-edit-intentions").addEventListener("click", () => {
+      document.getElementById("intentions-box").classList.toggle("hidden");
+    });
+
+    // History Detours
+    document.getElementById("btn-history-toggle").addEventListener("click", () => {
+      openHistoryDrawer(PRAYERS[STEPS[state.currentStep].prayerKey].detourId);
+    });
+    document.getElementById("btn-inline-detour").addEventListener("click", (e) => {
+      openHistoryDrawer(e.currentTarget.getAttribute("data-detour-id"));
+    });
+    document.getElementById("btn-open-teaser").addEventListener("click", (e) => {
+      openHistoryDrawer(e.currentTarget.getAttribute("data-detour-id"));
+    });
+    document.getElementById("btn-close-history").addEventListener("click", closeHistoryDrawer);
+    document.getElementById("history-backdrop").addEventListener("click", closeHistoryDrawer);
+
+    // Date Modal
+    document.getElementById("btn-date-modal").addEventListener("click", () => {
+      const y = state.selectedDate.getFullYear();
+      const m = String(state.selectedDate.getMonth() + 1).padStart(2, "0");
+      const d = String(state.selectedDate.getDate()).padStart(2, "0");
+      document.getElementById("custom-date-input").value = `${y}-${m}-${d}`;
+      document.getElementById("date-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-date").addEventListener("click", () => document.getElementById("date-modal").classList.add("hidden"));
+    document.getElementById("date-backdrop").addEventListener("click", () => document.getElementById("date-modal").classList.add("hidden"));
+
+    document.getElementById("btn-apply-date").addEventListener("click", () => {
+      const val = document.getElementById("custom-date-input").value;
+      if (!val) return;
+      const [y, m, d] = val.split("-").map(Number);
+      state.selectedDate = new Date(y, m - 1, d);
+      state.isCustomDate = true;
+      renderDateAndMysteries();
+      renderStep();
+      document.getElementById("date-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-banner-reset-today").addEventListener("click", () => {
+      state.selectedDate = new Date();
+      state.isCustomDate = false;
+      renderDateAndMysteries();
+      renderStep();
+    });
+
+    document.querySelectorAll(".jump-date-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const type = btn.getAttribute("data-jump");
+        const y = new Date().getFullYear();
+        const easter = getEasterSunday(y);
+        if (type === "today") {
+          state.selectedDate = new Date();
+          state.isCustomDate = false;
+        } else {
+          state.isCustomDate = true;
+          if (type === "christmas") state.selectedDate = new Date(y, 11, 25);
+          else if (type === "goodfriday") state.selectedDate = addDays(easter, -2);
+          else if (type === "easter") state.selectedDate = easter;
+          else if (type === "pentecost") state.selectedDate = addDays(easter, 49);
+          else if (type === "assumption") state.selectedDate = new Date(y, 7, 15);
+        }
+        renderDateAndMysteries();
+        renderStep();
+        document.getElementById("date-modal").classList.add("hidden");
+      });
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener("keydown", (e) => {
+      if (guide.open) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.key === " " && e.target.tagName === "BUTTON") return;
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        if (state.currentStep < STEPS.length - 1) goToStep(state.currentStep + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (state.currentStep > 0) goToStep(state.currentStep - 1);
+      } else if (e.key === "Escape") {
+        if (state.isZoomedIntoBead) zoomOutToFullRosary();
+      } else if (e.key.toLowerCase() === "h") {
+        const drawer = document.getElementById("history-drawer");
+        if (drawer.classList.contains("hidden")) {
+          openHistoryDrawer(PRAYERS[STEPS[state.currentStep].prayerKey].detourId);
+        } else {
+          closeHistoryDrawer();
+        }
+      }
+    });
+
+    // Initialize
+    const guide = document.getElementById("guide");
+    document.getElementById("btn-guide").onclick = () => guide.showModal();
+    try { if (!localStorage.getItem("rosary_guide_seen")) { guide.showModal(); localStorage.setItem("rosary_guide_seen", "1"); } } catch (_) { guide.showModal(); }
+    renderDateAndMysteries();
+    renderIntentions();
+    renderStep();
+    handleResize();
+  
+    // Keeps the showcase's "Rosary history & context" link working
+    function openFromHash() {
+      if (location.hash !== "#rosary-history") return;
+      if (guide.open) guide.close();
+      openHistoryDrawer("rosary_origins");
+    }
+    window.addEventListener("hashchange", openFromHash);
+    openFromHash();
+  </script>
+</body>
+</html>

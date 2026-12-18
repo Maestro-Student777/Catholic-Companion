@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-17T14:35:09+00:00",
+  "updated_utc": "2026-12-18T14:20:15+00:00",
   "days": [
-    {
-      "date": "2026-12-08",
-      "title": "Solemnity of the Immaculate Conception of the Blessed Virgin Mary",
-      "url": "https://bible.usccb.org/bible/readings/120826.cfm"
-    },
     {
       "date": "2026-12-09",
       "title": "Wednesday of the Second Week of Advent",
@@ -51,6 +46,11 @@
       "date": "2026-12-17",
       "title": "Thursday of the Third Week of Advent",
       "url": "https://bible.usccb.org/bible/readings/121726.cfm"
+    },
+    {
+      "date": "2026-12-18",
+      "title": "Friday of the Third Week of Advent",
+      "url": "https://bible.usccb.org/bible/readings/121826.cfm"
     }
   ]
 }

@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-19T13:31:34+00:00",
+  "updated_utc": "2026-12-20T13:43:25+00:00",
   "days": [
-    {
-      "date": "2026-12-10",
-      "title": "Thursday of the Second Week of Advent",
-      "url": "https://bible.usccb.org/bible/readings/121026.cfm"
-    },
     {
       "date": "2026-12-11",
       "title": "Friday of the Second Week of Advent",
@@ -51,6 +46,11 @@
       "date": "2026-12-19",
       "title": "Saturday of the Third Week of Advent",
       "url": "https://bible.usccb.org/bible/readings/121926.cfm"
+    },
+    {
+      "date": "2026-12-20",
+      "title": "Fourth Sunday of Advent",
+      "url": "https://bible.usccb.org/bible/readings/122026.cfm"
     }
   ]
 }

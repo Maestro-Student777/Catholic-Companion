@@ -3,12 +3,17 @@
  */
 "use strict";
 
-const CACHE_NAME = "cc-motion-showcase-v6";
+const CACHE_NAME = "cc-motion-showcase-v7";
 const SHELL_ASSETS = [
   new URL("./manifest.webmanifest", self.registration.scope).href,
   new URL("./patriarchal-atlas.html", self.registration.scope).href,
   new URL("./vice-combinatorics.html", self.registration.scope).href,
   new URL("./novendecillion-ledger.html", self.registration.scope).href,
+  new URL("./glorious-01-the-resurrection.html", self.registration.scope).href,
+  new URL("./glorious-02-the-ascension.html", self.registration.scope).href,
+  new URL("./glorious-03-the-descent-of-the-holy-spirit-at-pentecost.html", self.registration.scope).href,
+  new URL("./glorious-04-the-assumption-of-the-blessed-virgin-mary.html", self.registration.scope).href,
+  new URL("./glorious-05-the-coronation-of-mary-as-queen-of-heaven-and-earth.html", self.registration.scope).href,
   new URL("./icons/motion-showcase.svg", self.registration.scope).href,
   new URL("./icons/motion-showcase-192.png", self.registration.scope).href,
   new URL("./icons/motion-showcase-512.png", self.registration.scope).href

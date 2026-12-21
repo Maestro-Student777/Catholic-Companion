@@ -527,6 +527,36 @@ svg{max-width:100%;height:auto;overflow:visible}
 </div>
 </section>
 
+<section id="rosary-engines">
+<style>
+#rosary-engines .rosary-hub{border:1px solid var(--gold);border-radius:24px;padding:clamp(16px,4vw,28px);background:radial-gradient(circle at 50% 0%,rgba(217,164,65,.15),transparent 60%),var(--card)}
+#rosary-engines .engine-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:20px 0}
+#rosary-engines .engine{display:block;text-decoration:none;color:var(--fg);background:var(--bg);border:1px solid rgba(217,164,65,.35);border-radius:16px;padding:16px;transition:transform .25s,border-color .25s}
+#rosary-engines .engine:hover,#rosary-engines .engine:focus-visible{transform:translateY(-4px);border-color:var(--gold);outline:2px solid transparent}
+#rosary-engines .engine .n{color:var(--gold);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+#rosary-engines .engine .eicon{font-size:1.8rem;display:inline-block}
+#rosary-engines .engine h3{margin:8px 0;font-family:Georgia,serif;font-size:1.25rem}
+#rosary-engines .engine p{color:var(--mut);font-size:.88rem;line-height:1.5}
+#rosary-engines .key-spin{display:inline-block;animation:rosaryKeyTurn 5s ease-in-out infinite;transform-origin:50% 55%}
+@keyframes rosaryKeyTurn{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(348deg)}}
+@media(prefers-reduced-motion:reduce){#rosary-engines .key-spin{animation:none}#rosary-engines .engine{transition:none}}
+</style>
+<div class="reveal rosary-hub">
+<p class="eyebrow">📿 Rosary · Connected Catholic Knowledge</p>
+<h2>Five Decades. Five Dedicated Mystery Engines.</h2>
+<p>Each Glorious Mystery now has its own linked article engine—Scripture, Catechism, tradition, history, cross-references, reflection, and careful doctrinal boundaries. The five rooms remain distinct while the Rosary and the Catholic Companion showcase connect them.</p>
+<div class="engine-grid">
+<a class="engine" href="./glorious-01-the-resurrection.html"><span class="n">Decade 01</span> <span class="eicon">🌅</span><h3>The Resurrection</h3><p>Christ conquers death; the foundation of Christian faith and hope.</p><p><strong>Scripture · CCC · Tradition · Easter</strong></p></a>
+<a class="engine" href="./glorious-02-the-ascension.html"><span class="n">Decade 02</span> <span class="eicon">☁️</span><h3>The Ascension</h3><p>Christ enters heavenly glory, reigns, intercedes, and sends His Church.</p><p><strong>Scripture · CCC · Hope · Mission</strong></p></a>
+<a class="engine" href="./glorious-03-the-descent-of-the-holy-spirit-at-pentecost.html"><span class="n">Decade 03</span> <span class="eicon">🔥</span><h3>Pentecost</h3><p>The Holy Spirit strengthens the Apostles and manifests the Church's mission.</p><p><strong>Scripture · CCC · Spirit · Church</strong></p></a>
+<a class="engine" href="./glorious-04-the-assumption-of-the-blessed-virgin-mary.html"><span class="n">Decade 04</span> <span class="eicon">🌟</span><h3>The Assumption</h3><p>Mary is assumed body and soul into heavenly glory—a sign of our promised destiny.</p><p><strong>Dogma · CCC · Tradition · Hope</strong></p></a>
+<a class="engine" href="./glorious-05-the-coronation-of-mary-as-queen-of-heaven-and-earth.html"><span class="n">Decade 05</span> <span class="eicon">👑</span><h3>Mary's Queenship</h3><p>Mary's glory and intercession remain wholly dependent on Christ the King.</p><p><strong>Tradition · CCC · Liturgy · Typology</strong></p></a>
+</div>
+<p class="note"><span class="key-spin">🗝️</span> Tap a decade to open its own room. Each engine is a separate file, designed to grow without crowding the main showcase.</p>
+<p><a class="deck-link" href="./digital-rosary.html">📿 Open the Interactive Digital Rosary</a> <a class="deck-link alt" href="./digital-rosary.html#rosary-history">📜 Rosary history & context</a></p>
+</div>
+</section>
+
 <section>
 <div class="reveal">
 <h2>What else I can animate</h2>

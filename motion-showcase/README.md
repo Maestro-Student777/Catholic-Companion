@@ -27,7 +27,8 @@ The service worker checks for a newer worker when the page is revisited. New ver
 
 ## Files
 
-- `index.html` — original showcase plus PWA manifest link and service-worker registration.
+- `index.html` — showcase hub with the five Glorious Mystery engines, plus PWA manifest link and service-worker registration.
+- `glorious-01-the-resurrection.html` through `glorious-05-the-coronation-of-mary-as-queen-of-heaven-and-earth.html` — five standalone mystery rooms with Scripture references, Catechism references, Tradition, history, connections, reflection, and doctrinal notes.
 - `manifest.webmanifest` — standalone app metadata and icon declaration.
 - `sw.js` — scoped, versioned offline cache and navigation fallback.
 - `icons/motion-showcase.svg` — local scalable app icon.

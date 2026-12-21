@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-20T13:43:25+00:00",
+  "updated_utc": "2026-12-21T17:09:49+00:00",
   "days": [
-    {
-      "date": "2026-12-11",
-      "title": "Friday of the Second Week of Advent",
-      "url": "https://bible.usccb.org/bible/readings/121126.cfm"
-    },
     {
       "date": "2026-12-12",
       "title": "Feast of Our Lady of Guadalupe",
@@ -51,6 +46,11 @@
       "date": "2026-12-20",
       "title": "Fourth Sunday of Advent",
       "url": "https://bible.usccb.org/bible/readings/122026.cfm"
+    },
+    {
+      "date": "2026-12-21",
+      "title": "Monday of the Fourth Week of Advent",
+      "url": "https://bible.usccb.org/bible/readings/122126.cfm"
     }
   ]
 }

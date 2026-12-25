@@ -1,32 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-24T15:04:16+00:00",
+  "updated_utc": "2026-12-25T15:07:13+00:00",
   "days": [
-    {
-      "date": "2026-12-15",
-      "title": "Tuesday of the Third Week of Advent",
-      "url": "https://bible.usccb.org/bible/readings/121526.cfm"
-    },
-    {
-      "date": "2026-12-16",
-      "title": "Wednesday of the Third Week of Advent",
-      "url": "https://bible.usccb.org/bible/readings/121626.cfm"
-    },
-    {
-      "date": "2026-12-17",
-      "title": "Thursday of the Third Week of Advent",
-      "url": "https://bible.usccb.org/bible/readings/121726.cfm"
-    },
-    {
-      "date": "2026-12-18",
-      "title": "Friday of the Third Week of Advent",
-      "url": "https://bible.usccb.org/bible/readings/121826.cfm"
-    },
-    {
-      "date": "2026-12-19",
-      "title": "Saturday of the Third Week of Advent",
-      "url": "https://bible.usccb.org/bible/readings/121926.cfm"
-    },
     {
       "date": "2026-12-20",
       "title": "Fourth Sunday of Advent",
@@ -51,6 +26,11 @@
       "date": "2026-12-24",
       "title": "Thursday of the Fourth Week of Advent",
       "url": "https://bible.usccb.org/bible/readings/122426.cfm"
+    },
+    {
+      "date": "2026-12-25",
+      "title": "The Nativity of the Lord (Christmas)",
+      "url": "https://bible.usccb.org/bible/readings/122526.cfm"
     }
   ]
 }

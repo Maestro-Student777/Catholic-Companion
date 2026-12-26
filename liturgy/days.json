@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-25T15:07:13+00:00",
+  "updated_utc": "2026-12-26T14:25:20+00:00",
   "days": [
-    {
-      "date": "2026-12-20",
-      "title": "Fourth Sunday of Advent",
-      "url": "https://bible.usccb.org/bible/readings/122026.cfm"
-    },
     {
       "date": "2026-12-21",
       "title": "Monday of the Fourth Week of Advent",
@@ -31,6 +26,11 @@
       "date": "2026-12-25",
       "title": "The Nativity of the Lord (Christmas)",
       "url": "https://bible.usccb.org/bible/readings/122526.cfm"
+    },
+    {
+      "date": "2026-12-26",
+      "title": "Feast of Saint Stephen, First Martyr",
+      "url": "https://bible.usccb.org/bible/readings/122626.cfm"
     }
   ]
 }

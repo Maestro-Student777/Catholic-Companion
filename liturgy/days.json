@@ -1,12 +1,7 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-28T18:07:28+00:00",
+  "updated_utc": "2026-12-29T15:56:00+00:00",
   "days": [
-    {
-      "date": "2026-12-23",
-      "title": "Wednesday of the Fourth Week of Advent",
-      "url": "https://bible.usccb.org/bible/readings/122326.cfm"
-    },
     {
       "date": "2026-12-24",
       "title": "Thursday of the Fourth Week of Advent",
@@ -31,6 +26,11 @@
       "date": "2026-12-28",
       "title": "Feast of the Holy Innocents, Martyrs",
       "url": "https://bible.usccb.org/bible/readings/122826.cfm"
+    },
+    {
+      "date": "2026-12-29",
+      "title": "The Fifth Day in the Octave of Christmas",
+      "url": "https://bible.usccb.org/bible/readings/122926.cfm"
     }
   ]
 }

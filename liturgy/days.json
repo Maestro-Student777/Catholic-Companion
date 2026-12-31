@@ -1,6 +1,6 @@
 {
   "source": "https://bible.usccb.org/readings.rss",
-  "updated_utc": "2026-12-30T15:34:20+00:00",
+  "updated_utc": "2026-12-31T15:41:03+00:00",
   "days": [
     {
       "date": "2026-12-25",
@@ -31,6 +31,11 @@
       "date": "2026-12-30",
       "title": "The Sixth Day in the Octave of Christmas",
       "url": "https://bible.usccb.org/bible/readings/123026.cfm"
+    },
+    {
+      "date": "2026-12-31",
+      "title": "The Seventh Day in the Octave of Christmas",
+      "url": "https://bible.usccb.org/bible/readings/123126.cfm"
     }
   ]
 }
